@@ -9,14 +9,16 @@
     "lint": "next lint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "npx tsc --noEmit"
+    "typecheck": "npx tsc --noEmit",
+    "fetch-buildings": "tsx scripts/fetch-building-heights.ts",
+    "precompute": "tsx scripts/precompute-forecasts.ts",
+    "validate-forecasts": "tsx scripts/validate-forecasts.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.30.2",
   "dependencies": {
-    "@supabase/supabase-js": "^2.100.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/og": "^0.11.1",
     "@vercel/speed-insights": "^2.0.0",
@@ -41,6 +43,7 @@
     "eslint-config-next": "^16.2.1",
     "postcss": "^8.5.8",
     "tailwindcss": "^4.2.2",
+    "tsx": "^4.20.0",
     "typescript": "^6.0.2",
     "vitest": "^4.1.1"
   }
