@@ -4,19 +4,26 @@
  *
  * Replaces the venue_sun_forecast Supabase table: forecasts are decoded from
  * compact per-day status strings into the same VenueSunForecast rows the rest
- * of the app already consumes.
+ * of the app already consumes. Server-side only (reads from the filesystem;
+ * the monthly chunks are traced into the deployment via
+ * outputFileTracingIncludes in next.config.ts).
  */
 
+import { readFile } from 'fs/promises'
+import path from 'path'
 import { FORECAST_SLOT_MINUTES, HALIFAX_TIMEZONE } from './constants'
 import type { SunStatus, VenueSunForecast } from '@/types'
 
-interface ForecastDay {
+export interface ForecastDay {
+  /** Epoch ms of the first 15-minute slot of the day */
   start: number
+  /** Number of contiguous slots */
   count: number
+  /** slug → status string ('s'=sun, 'h'=shade, 'u'=unknown), one char per slot */
   venues: Record<string, string>
 }
 
-interface ForecastMonth {
+export interface ForecastMonth {
   month: string
   generated_at: string
   days: Record<string, ForecastDay>
@@ -35,38 +42,45 @@ export function halifaxDayKey(date: Date = new Date()): string {
     .slice(0, 10)
 }
 
+const monthCache = new Map<string, ForecastMonth | null>()
+
 async function loadMonth(monthKey: string): Promise<ForecastMonth | null> {
+  if (monthCache.has(monthKey)) return monthCache.get(monthKey) ?? null
+
+  // Guard against path traversal — month keys are always YYYY-MM
+  if (!/^\d{4}-\d{2}$/.test(monthKey)) return null
+
+  let month: ForecastMonth | null = null
   try {
-    const mod = (await import(`@/data/forecasts/${monthKey}.json`)) as {
-      default: ForecastMonth
-    }
-    return mod.default
+    const filePath = path.join(process.cwd(), 'src', 'data', 'forecasts', `${monthKey}.json`)
+    month = JSON.parse(await readFile(filePath, 'utf-8')) as ForecastMonth
   } catch {
     // Month outside the precomputed window — venues will show 'unknown'.
-    return null
+    month = null
   }
+  monthCache.set(monthKey, month)
+  return month
 }
 
 /**
- * Decode all venues' forecasts for one Halifax calendar day.
- * Returns Map<venue slug, VenueSunForecast[]>.
+ * Decode one day of a loaded month into VenueSunForecast rows per venue.
+ * Pure — exported for tests and validation scripts.
  */
-export async function getForecastsForDay(
+export function decodeDayForecasts(
+  month: ForecastMonth,
   dayKey: string,
   confidenceBySlug: Record<string, 'verified' | 'estimated'>
-): Promise<Map<string, VenueSunForecast[]>> {
+): Map<string, VenueSunForecast[]> {
   const result = new Map<string, VenueSunForecast[]>()
-  const monthKey = dayKey.slice(0, 7)
-
-  const month = await loadMonth(monthKey)
-  const day = month?.days?.[dayKey]
-  if (!month || !day) return result
+  const day = month.days?.[dayKey]
+  if (!day) return result
 
   const slotMs = FORECAST_SLOT_MINUTES * 60 * 1000
 
   for (const [slug, statuses] of Object.entries(day.venues ?? {})) {
     const rows: VenueSunForecast[] = []
-    for (let i = 0; i < Math.min(day.count, statuses.length); i++) {
+    const n = Math.min(day.count, statuses.length)
+    for (let i = 0; i < n; i++) {
       const slotStart = day.start + i * slotMs
       rows.push({
         id: `${slug}-${slotStart}`,
@@ -81,4 +95,17 @@ export async function getForecastsForDay(
   }
 
   return result
+}
+
+/**
+ * All venues' forecasts for one Halifax calendar day.
+ * Returns Map<venue slug, VenueSunForecast[]> (empty when out of range).
+ */
+export async function getForecastsForDay(
+  dayKey: string,
+  confidenceBySlug: Record<string, 'verified' | 'estimated'>
+): Promise<Map<string, VenueSunForecast[]>> {
+  const month = await loadMonth(dayKey.slice(0, 7))
+  if (!month) return new Map()
+  return decodeDayForecasts(month, dayKey, confidenceBySlug)
 }

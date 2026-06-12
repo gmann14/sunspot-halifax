@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useToast } from './Toast'
+import { sendSubmission } from '@/lib/submissions'
 import type { VenueWithForecast } from '@/types'
 
 interface ReportProblemModalProps {
@@ -33,19 +34,15 @@ export default function ReportProblemModal({
 
     setSubmitting(true)
     try {
-      const res = await fetch('/api/submissions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          venue_id: venue.id,
-          venue_name: venue.name,
-          submission_type: reportType,
-          details: details.trim() || null,
-          honeypot: honeypot || undefined,
-        }),
+      const ok = await sendSubmission({
+        venue_id: venue.id,
+        venue_name: venue.name,
+        submission_type: reportType,
+        details: details.trim() || null,
+        honeypot: honeypot || undefined,
       })
 
-      if (!res.ok) {
+      if (!ok) {
         showToast('Something went wrong. Please try again.', 'error')
         return
       }

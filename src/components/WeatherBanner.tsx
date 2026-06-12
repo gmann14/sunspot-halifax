@@ -1,24 +1,21 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { fetchCurrentWeather } from '@/lib/weather'
 import type { WeatherData } from '@/types'
 
 export default function WeatherBanner() {
   const [weather, setWeather] = useState<WeatherData | null>(null)
 
   useEffect(() => {
-    async function fetchWeather() {
-      try {
-        const res = await fetch('/api/weather')
-        if (res.ok) {
-          const data = await res.json()
-          setWeather(data)
-        }
-      } catch {
-        // Silently fail — banner just won't show
-      }
+    let cancelled = false
+    // Fetched client-side from Open-Meteo (no API key, no backend)
+    fetchCurrentWeather().then((data) => {
+      if (!cancelled && data) setWeather(data)
+    })
+    return () => {
+      cancelled = true
     }
-    fetchWeather()
   }, [])
 
   if (!weather) return null

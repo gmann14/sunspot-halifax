@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { getSunnyNowVenues } from '@/lib/data'
-import { getWeather } from '@/lib/weather'
 import HomeClient from '../HomeClient'
 
 export const revalidate = 900 // 15 minutes
@@ -16,10 +15,7 @@ export const metadata: Metadata = {
 }
 
 export default async function SunnyNowPage() {
-  const [venues, weather] = await Promise.all([
-    getSunnyNowVenues(),
-    getWeather(),
-  ])
+  const venues = await getSunnyNowVenues()
 
-  return <HomeClient initialVenues={venues} initialWeather={weather} />
+  return <HomeClient initialVenues={venues} />
 }

@@ -1,35 +1,35 @@
 # SunSpot Halifax
 
 ## What This Is
-A mobile-first web app showing which Halifax patios are currently in sunlight, using real-time shadow simulation from building geometry + sun position. See `docs/spec.md` for the full product spec.
+A mobile-first web app showing which Halifax patios are currently in sunlight, using shadow simulation from building geometry + sun position. See `docs/spec.md` for the original product spec (note: the spec predates the static rewrite — there is no database anymore).
 
 ## Tech Stack
-- Next.js 15 (App Router)
+- Next.js 16 (App Router)
 - Mapbox GL JS v3 + mapbox-gl-shadow-simulator
 - SunCalc.js
 - Tailwind CSS
-- Supabase (PostgreSQL + PostGIS)
-- Vercel (hosting + cron)
+- Precomputed static JSON forecasts (no database, no cron)
+- Open-Meteo (client-side weather/cloud cover, free, no key)
+- Web3Forms (community submissions → email, free, no backend)
+- Vercel (hosting)
 
-## Project Structure
-```
-docs/
-  spec.md                    — Product spec (source of truth)
-  research/
-    competitive-research.md  — incumbent + competitor analysis
-    tech-research.md         — Shadow simulation libraries deep dive
-    spec-analysis-v1.md      — Gap analysis of v1 spec (addressed in v2)
-```
+## Architecture (post-Supabase rewrite, 2026-06)
+- Canonical venue list: `src/data/venues.json` (49 venues; edit → `pnpm precompute`)
+- Building footprints+heights: `data/buildings.json` (regenerate: `pnpm fetch-buildings`)
+- Ray-cast engine: `src/lib/shadow-engine.ts` (pure TS port of the old PostGIS RPCs)
+- Forecasts: `src/data/forecasts/YYYY-MM.json`, ~13-month window — regenerate with
+  `pnpm precompute`, verify with `pnpm validate-forecasts`
+- Live overcast override is CLIENT-side (`src/lib/cloud-cover.ts`, ≥80% cover → shade)
+- `NEEDS-HUMAN.md` lists venues needing human confirmation — don't silently drop venues
 
 ## Key Decisions
-- Authoritative venue sun forecasts are server-side; the shadow map is optional progressive enhancement
-- Zero manual venue data for launch — multi-signal pipeline (Google Places + OSM + review keywords)
-- MVP uses estimated patio points first, with verified polygons added over time
-- Weather banner is MVP (not post-MVP) — critical for trust
-- Phase 0 validation spike must happen before any code: validate building data, licensing, and one server-side obstruction prototype
+- Venue sun forecasts are precomputed clear-sky geometry; weather is a display-time override
+- patio_confidence is 'verified' ONLY when a patio was visually confirmed (satellite/street)
+- Weather banner is critical for trust — keep it working
+- The forecast window expires ~13 months after generation; regenerating is a maintenance task
 
 ## Development Workflow
-- Run `npm run dev` for local development
+- Run `pnpm dev` for local development
 - Run `npx tsc --noEmit` before committing
-- Run tests with `npm test`
+- Run tests with `pnpm test`
 - Commit messages: `type(scope): description`

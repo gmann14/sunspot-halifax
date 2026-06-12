@@ -2,29 +2,32 @@
 
 **Find sunny patios in Halifax, right now.**
 
-SunSpot Halifax is a mobile-first web app that predicts which restaurant, bar, cafe, and brewery patios are in sunlight using real-time shadow simulation from building geometry and sun position.
+SunSpot Halifax is a mobile-first web app that predicts which restaurant, bar, cafe, and brewery patios are in sunlight using shadow simulation from building geometry and sun position.
 
 **Live:** [sunspot-halifax.vercel.app](https://sunspot-halifax.vercel.app)
 
 ---
 
-## How It Works
+## How It Works (fully static — no database)
 
-1. **Building geometry** (782 footprints from Overture Maps, 99.5% with heights from OSM) is stored in PostGIS
-2. **Sun position** is calculated using SunCalc.js for any 15-minute slot between sunrise and sunset
-3. **Ray casting** from each patio point along the sun's bearing checks for building obstructions using PostGIS `ST_Intersects`
-4. If a building's angular height exceeds the sun's altitude angle, the patio is in **shade**; otherwise it's in **sun**
-5. Forecasts are precomputed via cron and served through API routes
+1. **Building geometry** — 780 downtown footprints (Overture/OSM export in `data/halifax_buildings.csv`), heights enriched from OSM Overpass into `data/buildings.json`
+2. **Sun position** is calculated with SunCalc.js for every 15-minute slot between sunrise and sunset
+3. **Ray casting** from each patio point along the sun's bearing checks for building obstructions (pure TypeScript geometry in `src/lib/shadow-engine.ts` — no PostGIS)
+4. If a building's angular elevation `atan2(height, distance)` exceeds the sun's altitude, the patio is in **shade**; otherwise **sun**
+5. A **full year of forecasts is precomputed** into compact monthly JSON chunks (`src/data/forecasts/`, ~110 KB/month raw, ~4 KB gzipped) and served statically with 15-minute ISR
+6. **Live cloud cover** is fetched client-side from Open-Meteo; ≥80% cover overrides predictions to shade
+
+There is no database, no cron, and no server-side state. The only third-party calls at runtime are client-side Open-Meteo (weather, free, no key) and Web3Forms (community submissions → email).
 
 ## Features
 
-- **Sun predictions** for 49 downtown Halifax patios, updated every 15 minutes
+- **Sun predictions** for 49 downtown Halifax patios on a 15-minute grid
 - **Interactive time slider** to preview sun/shade throughout the day
 - **Shadow map** using Mapbox GL + ShadeMap as a progressive enhancement
 - **Smart filtering** by sun status, venue type, open/closed, favorites
-- **Weather integration** with cloud cover from Open-Meteo (>80% cloud = shade override)
+- **Weather integration** with live cloud-cover override (Open-Meteo, client-side)
 - **Venue detail pages** with sun forecast timeline, directions, share
-- **Community features** for suggesting new patios and reporting issues
+- **Community features** for suggesting patios / reporting issues (Web3Forms, no backend)
 - **SEO-optimized** with server-rendered venue pages, sitemap, and OG images
 - **Accessible** with skip navigation, screen reader labels, keyboard support, reduced-motion
 
@@ -38,8 +41,9 @@ SunSpot Halifax is a mobile-first web app that predicts which restaurant, bar, c
 | Map | Mapbox GL JS v3 |
 | Shadow overlay | mapbox-gl-shadow-simulator (ShadeMap) |
 | Sun math | SunCalc.js |
-| Database | Supabase (PostgreSQL + PostGIS) |
-| Weather | Open-Meteo API |
+| Forecast data | Precomputed static JSON (`src/data/forecasts/`) |
+| Weather | Open-Meteo API (client-side) |
+| Submissions | Web3Forms (free, no backend) |
 | Hosting | Vercel |
 | Analytics | Vercel Analytics + Speed Insights |
 
@@ -47,115 +51,105 @@ SunSpot Halifax is a mobile-first web app that predicts which restaurant, bar, c
 
 ```
 src/
-  app/                    # Next.js App Router pages and API routes
-    api/
-      forecast/           # Cron-triggered forecast computation
-      og/                 # Dynamic OG image generation
-      submissions/        # User-submitted patio suggestions
-      venues/             # Venue data API
-      weather/            # Weather proxy with caching
-    venue/[slug]/          # Server-rendered venue detail pages
-  components/              # React components (Map, FilterBar, VenueCard, etc.)
+  app/                       # Next.js App Router pages
+    api/og/                  # Dynamic OG image generation (only remaining API route)
+    venue/[slug]/            # Server-rendered venue detail pages
+  components/                # React components (Map, FilterBar, VenueCard, ...)
+  data/
+    venues.json              # CANONICAL venue list (49 venues) — edit here
+    forecasts/YYYY-MM.json   # Precomputed sun/shade slots (generated)
   lib/
-    forecast-engine.ts     # Core sun/shade classification algorithm
-    suncalc-helpers.ts     # Sun position + time slot utilities
-    venues.ts              # Venue sorting, filtering, distance helpers
-    data.ts                # Supabase data fetching layer
+    shadow-engine.ts         # Ray-cast sun/shade classification (pure TS)
+    forecast-data.ts         # Static forecast chunk loader/decoder
+    cloud-cover.ts           # Client-side Open-Meteo overcast override
+    weather.ts               # Client-side current conditions (Open-Meteo)
+    submissions.ts           # Web3Forms submission helper
+    suncalc-helpers.ts       # Sun position + time slot utilities
+    venues.ts                # Venue sorting, filtering, distance helpers
+    data.ts                  # Data layer (static JSON, no DB)
 scripts/
-  bootstrap-venues.ts     # Google Places API venue discovery
-  seed-venues.ts          # Hardcoded seed data for 20 known patios
-  import-buildings.ts     # Overture Maps building geometry import
-  enrich-heights.ts       # OSM building height enrichment
-  osm-outdoor-seating.ts  # Cross-reference OSM outdoor_seating tags
-  review-keyword-scan.ts  # Scan Google reviews for patio keywords
-supabase/migrations/       # Database schema + PostGIS functions
-docs/
-  spec.md                  # Product specification (source of truth)
-  phase0-findings.md       # Building data validation results
-  research/                # Competitive analysis, tech research
+  fetch-building-heights.ts  # CSV footprints + OSM Overpass → data/buildings.json
+  precompute-forecasts.ts    # Engine → src/data/forecasts/YYYY-MM.json
+  validate-forecasts.ts      # Consistency + independent geometry cross-check
+data/
+  halifax_buildings.csv      # Raw 782 footprints (Overture/OSM Phase-0 export)
+  buildings.json             # Footprints + enriched heights (generated)
+verification/                # Satellite verification passes for venue coords
+NEEDS-HUMAN.md               # Venues that still need human confirmation
 ```
 
 ## Getting Started
 
-### Prerequisites
-
-- Node.js 20+
-- pnpm
-- Docker (for local Supabase)
-
-### Setup
-
 ```sh
-# Install dependencies
 pnpm install
-
-# Start local Supabase
-npx supabase start
 
 # Copy env template and fill in keys
 cp .env.example .env.local
 
-# Import building data
-npx tsx scripts/import-buildings.ts
-
-# Seed venues
-npx tsx scripts/seed-venues.ts
-
-# Start dev server
 pnpm dev
 ```
 
+That's it — the venue and forecast data are committed, so no database or seed step is needed.
+
 ### Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-side only) |
-| `NEXT_PUBLIC_MAPBOX_TOKEN` | Mapbox GL JS access token |
-| `NEXT_PUBLIC_SHADEMAP_KEY` | ShadeMap API key (optional, for shadow overlay) |
-| `GOOGLE_PLACES_API_KEY` | Google Places API key (for venue bootstrap) |
-| `CRON_SECRET` | Secret for cron job authentication |
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `NEXT_PUBLIC_MAPBOX_TOKEN` | yes | Mapbox GL JS access token |
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | for submissions | Free access key from [web3forms.com](https://web3forms.com); submissions arrive as email. Until set, the suggest/report forms show an error toast. |
+| `NEXT_PUBLIC_SHADEMAP_KEY` | no | ShadeMap API key (optional shadow overlay) |
 
 ### Commands
 
 ```sh
-pnpm dev          # Start dev server (Turbopack)
-pnpm build        # Production build
-pnpm test         # Run tests (Vitest)
-pnpm lint         # Lint with ESLint
-npx tsc --noEmit  # Type check
+pnpm dev                 # Start dev server (Turbopack)
+pnpm build               # Production build
+pnpm test                # Run tests (Vitest)
+pnpm lint                # Lint with ESLint
+npx tsc --noEmit         # Type check
+
+# Data pipeline (only when venue/building data changes)
+pnpm fetch-buildings     # Re-fetch OSM heights → data/buildings.json
+pnpm precompute          # Regenerate src/data/forecasts/ (13 months from now)
+pnpm validate-forecasts  # Cross-check the generated data
 ```
 
-## Architecture
+## Regenerating Data
+
+**Venue changed/added?** Edit `src/data/venues.json` (the canonical list — coordinates are the patio "sun query" points), then:
+
+```sh
+pnpm precompute && pnpm validate-forecasts && pnpm test
+```
+
+**Extending the forecast window** (the committed window is ~13 months from generation; regenerate before it runs out — days outside the window show "unknown"):
+
+```sh
+pnpm precompute -- --start 2027-06 --months 13
+```
+
+**Building data changed?** `pnpm fetch-buildings` re-enriches heights from OSM Overpass (rate-limited public API; takes ~1 min), then re-run `pnpm precompute`.
 
 ### Forecast Engine
-
-The shadow simulation runs server-side as a cron job:
 
 ```
 For each venue, for each 15-min slot from sunrise to sunset:
   1. Get sun azimuth + altitude (SunCalc)
   2. If sun below horizon → shade
-  3. If cloud cover > 80% (Open-Meteo) → shade
-  4. Project a ray 500m along sun bearing from patio point
-  5. Query PostGIS for buildings intersecting the ray
-  6. For each building: if atan2(height, distance) > sun_altitude → shade
+  3. If <50% of buildings within 500 m have heights → unknown
+  4. Project a ray 500 m along sun bearing from patio point
+  5. Find buildings whose footprint intersects the ray
+  6. For each: if atan2(height, distance) > sun_altitude → shade
   7. No obstructions → sun
+
+At display time (client): slots with Open-Meteo cloud cover ≥80% → shade
 ```
 
-### Data Pipeline
+The engine is validated two ways (`pnpm validate-forecasts`): stored chunks must exactly match a re-run of the engine, and the engine must agree with an independent dense-ray-sampling implementation of the same physics.
 
-```
-Google Places API → bootstrap-venues.ts → Supabase venues table
-Overture Maps     → import-buildings.ts → Supabase buildings table
-OSM Overpass      → enrich-heights.ts   → buildings.height_m updated
-Cron trigger      → forecast engine     → venue_sun_forecast table
-```
+## Data Quality
 
-## Status
-
-**MVP complete** (Phases 0-6). See [tasks.md](.claude/tasks.md) for current status and remaining launch tasks.
+`src/data/venues.json` was reconciled from three satellite-imagery verification passes (`verification/agent-pass-*.md`) plus Nominatim/OSM geocoding. `patio_confidence` is `verified` only for the 4 venues whose patios were visually confirmed; the rest are `estimated`. See **NEEDS-HUMAN.md** for venues needing human confirmation (possible closures, ambiguous patio ownership, etc.).
 
 ## License
 

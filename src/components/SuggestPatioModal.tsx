@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useToast } from './Toast'
+import { sendSubmission } from '@/lib/submissions'
 
 interface SuggestPatioModalProps {
   open: boolean
@@ -24,18 +25,14 @@ export default function SuggestPatioModal({ open, onClose }: SuggestPatioModalPr
 
     setSubmitting(true)
     try {
-      const res = await fetch('/api/submissions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          venue_name: venueName.trim(),
-          submission_type: 'new_patio',
-          details: [address.trim(), notes.trim()].filter(Boolean).join(' | ') || null,
-          honeypot: honeypot || undefined,
-        }),
+      const ok = await sendSubmission({
+        venue_name: venueName.trim(),
+        submission_type: 'new_patio',
+        details: [address.trim(), notes.trim()].filter(Boolean).join(' | ') || null,
+        honeypot: honeypot || undefined,
       })
 
-      if (!res.ok) {
+      if (!ok) {
         showToast('Something went wrong. Please try again.', 'error')
         return
       }

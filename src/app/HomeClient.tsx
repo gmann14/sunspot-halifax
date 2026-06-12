@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useMemo, useCallback, Suspense, lazy } from 'react'
-import type { VenueWithForecast, WeatherData, FilterState } from '@/types'
+import type { VenueWithForecast, FilterState } from '@/types'
 import { getCurrentSlot, isSunUp, isPatioSeason } from '@/lib/suncalc-helpers'
+import { useVenuesWithCloudCover } from '@/lib/use-cloud-cover'
 import { sortByBestMatch, haversineDistance, isVenueOpen, continuousSunMinutes, nextSunWindow } from '@/lib/venues'
 import WeatherBanner from '@/components/WeatherBanner'
 import TimeSlider from '@/components/TimeSlider'
@@ -21,11 +22,13 @@ const Map = lazy(() => import('@/components/Map'))
 
 interface HomeClientProps {
   initialVenues: VenueWithForecast[]
-  initialWeather: WeatherData | null
 }
 
 export default function HomeClient({ initialVenues }: HomeClientProps) {
-  const [venues] = useState(initialVenues)
+  // Live overcast override: clear-sky precomputed forecasts + client-side
+  // Open-Meteo cloud cover (≥80% cover → shade), replacing the old
+  // cron-baked weather adjustment.
+  const venues = useVenuesWithCloudCover(initialVenues)
   const [selectedVenue, setSelectedVenue] = useState<VenueWithForecast | null>(null)
   const [selectedTime, setSelectedTime] = useState(() => getCurrentSlot())
   const [isNow, setIsNow] = useState(true)

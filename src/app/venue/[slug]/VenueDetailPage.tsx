@@ -1,10 +1,17 @@
 'use client'
 
-import { Suspense, lazy, useState, useEffect } from 'react'
+import { Suspense, lazy, useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import type { VenueWithForecast } from '@/types'
-import { formatPriceLevel, isVenueOpen } from '@/lib/venues'
+import {
+  formatPriceLevel,
+  isVenueOpen,
+  continuousSunMinutes,
+  nextSunWindow,
+  bestSunWindow,
+} from '@/lib/venues'
 import { formatTimeAT, getCurrentSlot, isPatioSeason } from '@/lib/suncalc-helpers'
+import { useVenuesWithCloudCover } from '@/lib/use-cloud-cover'
 import ForecastBar from '@/components/ForecastBar'
 import { MapSkeleton } from '@/components/LoadingSkeleton'
 import ShareButton from '@/components/ShareButton'
@@ -18,8 +25,35 @@ interface VenueDetailPageProps {
   venue: VenueWithForecast
 }
 
-export default function VenueDetailPage({ venue }: VenueDetailPageProps) {
+export default function VenueDetailPage({ venue: initialVenue }: VenueDetailPageProps) {
   const now = getCurrentSlot()
+
+  // Apply the live overcast override (client-side Open-Meteo cloud cover)
+  // and recompute the derived sun fields from the adjusted forecasts.
+  const [withCloud] = useVenuesWithCloudCover(useMemo(() => [initialVenue], [initialVenue]))
+  const venue = useMemo((): VenueWithForecast => {
+    const v = withCloud ?? initialVenue
+    const forecasts = v.forecasts ?? []
+    const current = forecasts.find((f) => {
+      const fSlot = new Date(f.slot_starts_at)
+      return Math.abs(fSlot.getTime() - now.getTime()) < 15 * 60 * 1000
+    })
+    const status = current?.status ?? 'unknown'
+    const best = bestSunWindow(forecasts)
+    const nextSun = status !== 'sun' ? nextSunWindow(forecasts, now) : null
+    return {
+      ...v,
+      current_status: status,
+      continuous_sun_minutes: status === 'sun' ? continuousSunMinutes(forecasts, now) : 0,
+      minutes_until_sun: nextSun
+        ? Math.round((nextSun.getTime() - now.getTime()) / 60000)
+        : null,
+      best_sun_start: best?.start.toISOString() ?? null,
+      best_sun_end: best?.end.toISOString() ?? null,
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [withCloud, initialVenue])
+
   const isOpen = isVenueOpen(venue, now)
   const isSunny = venue.current_status === 'sun'
   const offSeason = !isPatioSeason(now)

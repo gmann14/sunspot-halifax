@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
-import { getSupabase } from '@/lib/supabase'
+import { getVenues } from '@/lib/data'
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://sunspot-halifax.vercel.app'
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -25,16 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ]
 
-  // Fetch all venue slugs
-  const db = getSupabase()
-  if (!db) return staticPages
-
-  const { data: venues } = await db
-    .from('venues')
-    .select('slug, updated_at')
-    .order('name')
-
-  const venuePages: MetadataRoute.Sitemap = (venues ?? []).map((v) => ({
+  const venuePages: MetadataRoute.Sitemap = getVenues().map((v) => ({
     url: `${baseUrl}/venue/${v.slug}`,
     lastModified: v.updated_at ? new Date(v.updated_at) : new Date(),
     changeFrequency: 'daily' as const,

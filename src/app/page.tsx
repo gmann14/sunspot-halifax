@@ -1,14 +1,10 @@
 import { getVenuesWithForecasts } from '@/lib/data'
-import { getWeather } from '@/lib/weather'
 import HomeClient from './HomeClient'
 
-export const revalidate = 900 // 15 minutes
+export const revalidate = 900 // 15 minutes — re-slices the static forecast data
 
 export default async function HomePage() {
-  const [venues, weather] = await Promise.all([
-    getVenuesWithForecasts(),
-    getWeather(),
-  ])
+  const venues = await getVenuesWithForecasts()
 
-  return <HomeClient initialVenues={venues} initialWeather={weather} />
+  return <HomeClient initialVenues={venues} />
 }
