@@ -23,6 +23,7 @@ export default function SuggestPatioModal({ open, onClose }: SuggestPatioModalPr
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!configured) return
     if (!venueName.trim()) return
 
     setSubmitting(true)

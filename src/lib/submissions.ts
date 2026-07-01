@@ -12,11 +12,14 @@
 
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit'
 
-const PLACEHOLDER_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY'
+const PLACEHOLDER_KEYS = new Set([
+  'YOUR_WEB3FORMS_ACCESS_KEY',
+  'your-web3forms-access-key',
+])
 
 function getAccessKey(): string | null {
-  const key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY
-  if (!key || key === PLACEHOLDER_KEY) return null
+  const key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim()
+  if (!key || PLACEHOLDER_KEYS.has(key)) return null
   return key
 }
 

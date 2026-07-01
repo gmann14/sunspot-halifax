@@ -45,7 +45,7 @@ key and disable the form with a clear "submissions coming soon" message instead.
   Patio and Report-Problem modals show a disabled state + explanatory copy and do
   not fire a doomed request; when set, behaviour is unchanged; unit test covers
   the key-absent branch.
-- **Complexity:** low · **Status:** open
+- **Complexity:** low · **Status:** done
 - **Spec:** `docs/spec.md` §User Participation & Growth
 - **Inbox:** —
 - **Notes:** key provisioning itself is a human/manual task tracked in

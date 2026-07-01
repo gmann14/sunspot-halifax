@@ -33,6 +33,7 @@ export default function ReportProblemModal({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!configured) return
 
     setSubmitting(true)
     try {

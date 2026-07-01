@@ -96,7 +96,7 @@ That's it — the venue and forecast data are committed, so no database or seed 
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | yes | Mapbox GL JS access token |
-| `NEXT_PUBLIC_WEB3FORMS_KEY` | for submissions | Free access key from [web3forms.com](https://web3forms.com); submissions arrive as email. Until set, the suggest/report forms show an error toast. |
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | for submissions | Free access key from [web3forms.com](https://web3forms.com); submissions arrive as email. Until set to a real key, the suggest/report forms show a disabled "submissions coming soon" state. |
 | `NEXT_PUBLIC_SHADEMAP_KEY` | no | ShadeMap API key (optional shadow overlay) |
 
 ### Commands

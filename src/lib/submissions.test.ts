@@ -29,10 +29,19 @@ describe('isWeb3FormsConfigured', () => {
     expect(isWeb3FormsConfigured()).toBe(false)
   })
 
+  it('returns false when env var is the lowercase example placeholder', async () => {
+    // Why: .env.example documents a lowercase placeholder, so local
+    // installs should still show the disabled state until a real key
+    // replaces that exact template value.
+    process.env.NEXT_PUBLIC_WEB3FORMS_KEY = 'your-web3forms-access-key'
+    const { isWeb3FormsConfigured } = await import('./submissions')
+    expect(isWeb3FormsConfigured()).toBe(false)
+  })
+
   it('returns true when env var is a real key', async () => {
     // Why: once the owner provisions a key, the modals must return to
     // their normal interactive state.
-    process.env.NEXT_PUBLIC_WEB3FORMS_KEY = 'a-real-web3forms-key-12345'
+    process.env.NEXT_PUBLIC_WEB3FORMS_KEY = '  a-real-web3forms-key-12345  '
     const { isWeb3FormsConfigured } = await import('./submissions')
     expect(isWeb3FormsConfigured()).toBe(true)
   })
@@ -58,8 +67,9 @@ describe('sendSubmission', () => {
   })
 
   it('returns false without making a fetch when key is the placeholder', async () => {
-    // Why: same as above — the placeholder should short-circuit just like unset.
-    process.env.NEXT_PUBLIC_WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY'
+    // Why: same as above — documented placeholders should short-circuit
+    // just like unset so template env files cannot send doomed requests.
+    process.env.NEXT_PUBLIC_WEB3FORMS_KEY = 'your-web3forms-access-key'
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
