@@ -17,3 +17,11 @@ The question, with enough context to answer from a phone.
 ```
 
 (no open questions)
+
+## q-2026-07-01-001  [blocking]  item: sunspot-halifax#?
+Spec ready for review — Context (2026-07-01 plan pass).
+1. Approve — promote to open, the cheap lane picks it up next
+2. Not yet — leave at needs-review (edit the spec, or tell me what's off)
+- type: blocking
+- status: open
+- kind: approval

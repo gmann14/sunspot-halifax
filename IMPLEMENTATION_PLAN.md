@@ -5,7 +5,7 @@ and triaged feedback. Hand-edits survive only until the next plan pass; durable
 direction belongs in specs/ (here: `docs/`).
 
 Item statuses: `open | needs-spec | in-progress | escalate | blocked | done`
-(plan pass sets only `done` / `needs-spec`; the rest are set by the harness or a human.)
+(plan pass sets only `done` / `needs-review`; the rest are set by the harness or a human.)
 
 ## Context (2026-07-01 plan pass)
 
