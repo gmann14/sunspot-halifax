@@ -6,14 +6,28 @@
  * Setup: create a (free) access key at https://web3forms.com and set
  * NEXT_PUBLIC_WEB3FORMS_KEY in your environment. Submissions arrive as
  * emails to the address the key is registered to. Until the key is set,
- * submissions fail gracefully with an error toast.
+ * submodules show a disabled state with "submissions coming soon" copy
+ * instead of firing a doomed request.
  */
 
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit'
 
-// Placeholder until the owner creates a key — see README "Environment Variables".
-const ACCESS_KEY =
-  process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? 'YOUR_WEB3FORMS_ACCESS_KEY'
+const PLACEHOLDER_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY'
+
+function getAccessKey(): string | null {
+  const key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY
+  if (!key || key === PLACEHOLDER_KEY) return null
+  return key
+}
+
+/**
+ * Returns true when a real Web3Forms key is configured and submissions
+ * will actually be sent. Returns false in development until the owner
+ * provisions a key.
+ */
+export function isWeb3FormsConfigured(): boolean {
+  return getAccessKey() !== null
+}
 
 export interface SubmissionPayload {
   venue_name: string
@@ -33,12 +47,15 @@ export async function sendSubmission(payload: SubmissionPayload): Promise<boolea
 
   if (!payload.venue_name || !payload.submission_type) return false
 
+  const accessKey = getAccessKey()
+  if (!accessKey) return false
+
   try {
     const res = await fetch(WEB3FORMS_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        access_key: ACCESS_KEY,
+        access_key: accessKey,
         subject: `SunSpot Halifax — ${payload.submission_type}: ${payload.venue_name}`,
         from_name: 'SunSpot Halifax',
         venue_name: payload.venue_name,

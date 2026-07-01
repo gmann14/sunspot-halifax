@@ -30,7 +30,7 @@ Populate `photos` for venues from the 47 images in `patio-photos/` (currently
   in `src/data/venues.json` (served from `public/`); venue detail page + bottom
   sheet render the image with attribution; `pnpm test` + `tsc` clean; venues
   without a photo still render (null-safe).
-- **Complexity:** med · **Status:** open
+- **Complexity:** med · **Status:** done
 - **Spec:** `docs/spec.md` §5 Venue Detail Card; §Data Model/venues (`photos`)
 - **Inbox:** —
 - **Notes:** filenames are name-slugged (e.g. `Antojo_Tacos__Tequila.jpg`) and
