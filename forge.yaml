@@ -1,0 +1,24 @@
+project: sunspot-halifax
+discord_channel: sunspot-halifax    # parent channel
+discord_thread: forge        # thread inside it for this project's Forge activity
+priority: 5
+merge_policy: branch-pr        # commit-main | branch-pr | branch-pr-automerge | ask
+specs_dir: docs         # directory the plan pass reads specs from
+plan_file: IMPLEMENTATION_PLAN.md
+gates:                         # commands that must ALL exit 0 before an iteration counts
+  - npm test
+  - npx tsc --noEmit
+  - npm run build
+live_proof: none               # none | curl | playwright
+caps:
+  iterations_per_day: 20
+  max_diff_lines: 800          # soft warn; hard stop at 2x
+feedback_adapters:
+  - discord
+lanes: {}                      # per-repo routing overrides (forge specs/01)
+plan_driven: true              # false = ci_fix-only repo; dispatch never bootstraps a plan/build pass against it
+ci_fix:                        # auto-fix a failed GitHub Actions run (disabled by default — opt in per workflow)
+  enabled: false
+  workflows: []                 # exact workflowName values from `gh run list`; only these get auto-fixed.
+                                 # Leave any workflow that needs secrets or hits production OFF this list —
+                                 # ci_fix can only verify a fix via the gates above, run locally.
