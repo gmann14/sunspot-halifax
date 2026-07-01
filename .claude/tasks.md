@@ -64,7 +64,7 @@ Supabase hit the free-project cap; the app was converted to fully static:
 
 - [ ] Verified patio polygons + multi-point sampling (`full_sun`/`partial_sun`)
 - [ ] Hours/ratings/websites for the 42 venues missing them (Google Places enrichment or manual)
-- [ ] Wire `patio-photos/` into venue pages
+- [x] Wire `patio-photos/` into venue pages — 47 local photo assets served from `public/patio-photos/`, referenced by `src/data/venues.json`, and covered by `src/lib/venue-photos.test.ts`
 - [ ] Swipeable venue detail sheet (left/right between venues)
 - [ ] Custom cluster styling by dominant sun status
 - [ ] Real routing API for walking times (currently haversine)
@@ -80,7 +80,7 @@ Supabase hit the free-project cap; the app was converted to fully static:
 - GitHub: `gmann14/sunspot-halifax`
 - No database. Static data: `src/data/venues.json`, `data/buildings.json`, `src/data/forecasts/`
 - `.env.local`: Mapbox token set; Web3Forms key EMPTY (needs owner)
-- 86 tests passing, TypeScript clean, `pnpm build` green with no Supabase env vars
+- 88 tests passing, TypeScript clean, `npm run build` green with no Supabase env vars
 
 ## Active Blocker
 

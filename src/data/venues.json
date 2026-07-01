@@ -19,9 +19,16 @@
       "patio_season_only": true,
       "address": "1667 Argyle St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Antojo_Tacos__Tequila.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Antojo_Tacos__Tequila.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -43,9 +50,16 @@
       "patio_season_only": true,
       "address": "1547 Barrington St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Birds_Nest_Cafe__Catering.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Birds_Nest_Cafe__Catering.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -67,9 +81,16 @@
       "patio_season_only": true,
       "address": "Lower Water St, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Black_Sheep_Restaurant.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Black_Sheep_Restaurant.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -91,9 +112,16 @@
       "patio_season_only": true,
       "address": "1858 Granville St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Boston_Pizza.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Boston_Pizza.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -123,9 +151,16 @@
       "patio_season_only": true,
       "address": "1554 Hollis St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Cabin_Coffee.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Cabin_Coffee.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "seed": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "seed": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -147,9 +182,16 @@
       "patio_season_only": true,
       "address": "Barrington St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Caf_du_Port.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Caf_du_Port.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -171,9 +213,16 @@
       "patio_season_only": true,
       "address": "Cable Plaza, Queen's Marque, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Caf_Lunette.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Caf_Lunette.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -195,9 +244,16 @@
       "patio_season_only": true,
       "address": "2001 Brunswick St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Cafe_Taiyaki_52.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Cafe_Taiyaki_52.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -219,9 +275,16 @@
       "patio_season_only": true,
       "address": "1983 Upper Water St, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Casino_Nova_Scotia.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Casino_Nova_Scotia.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -243,9 +306,16 @@
       "patio_season_only": true,
       "address": "1341 Lower Water St, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Crme.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Crme.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -267,9 +337,16 @@
       "patio_season_only": true,
       "address": "1650 Argyle St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Dessert_Yard__Cafe__Restaurant.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Dessert_Yard__Cafe__Restaurant.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -291,9 +368,16 @@
       "patio_season_only": true,
       "address": "Queen's Marque Boardwalk, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Drift.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Drift.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -323,9 +407,16 @@
       "patio_season_only": true,
       "address": "1645 Argyle St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Durty_Nellys_Irish_Pub.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Durty_Nellys_Irish_Pub.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "seed": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "seed": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -347,9 +438,16 @@
       "patio_season_only": true,
       "address": "5239 Sackville St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Gahan_House_Nova_Centre.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Gahan_House_Nova_Centre.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -371,9 +469,16 @@
       "patio_season_only": true,
       "address": "5896 Spring Garden Rd, Halifax",
       "neighborhood": "Spring Garden",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Glitter_Bean_Cafe_Coop.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Glitter_Bean_Cafe_Coop.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -395,9 +500,16 @@
       "patio_season_only": true,
       "address": "1222 Barrington St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Henry_House.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Henry_House.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -419,9 +531,16 @@
       "patio_season_only": true,
       "address": "1537 Barrington St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/India_Paradise__Halifax_Downtown.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:India_Paradise__Halifax_Downtown.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -443,9 +562,16 @@
       "patio_season_only": true,
       "address": "1239 Barrington St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Listen.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Listen.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -467,9 +593,16 @@
       "patio_season_only": true,
       "address": "1899 Albemarle St (Scotia Square), Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/McDonalds.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:McDonalds.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -515,9 +648,16 @@
       "patio_season_only": true,
       "address": "Queen St, Halifax",
       "neighborhood": "Spring Garden",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Pane_e_Circo.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Pane_e_Circo.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -546,9 +686,16 @@
       "patio_season_only": true,
       "address": "Bishop's Landing, 1477 Lower Water St, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Ristorante_a_Mano.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Ristorante_a_Mano.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "seed": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "seed": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -570,9 +717,16 @@
       "patio_season_only": true,
       "address": "1715 Lower Water St (Queen's Marque), Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Salt__Ash_Beach_House.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Salt__Ash_Beach_House.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -594,9 +748,16 @@
       "patio_season_only": true,
       "address": "Brunswick St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Sip_N_Dine.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Sip_N_Dine.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -618,9 +779,16 @@
       "patio_season_only": true,
       "address": "5640 Spring Garden Rd, Halifax",
       "neighborhood": "Spring Garden",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Starbucks_Coffee_Company.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Starbucks_Coffee_Company.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -642,9 +810,16 @@
       "patio_season_only": true,
       "address": "1536 Brunswick St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/SteveORenos_Cappuccino.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:SteveORenos_Cappuccino.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -666,9 +841,16 @@
       "patio_season_only": true,
       "address": "1577 South Park St, Halifax",
       "neighborhood": "Spring Garden",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Sushi_Jet.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Sushi_Jet.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -690,9 +872,16 @@
       "patio_season_only": true,
       "address": "Lower Water St (Brewery Market), Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Tawa_Grill.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Tawa_Grill.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -722,9 +911,16 @@
       "patio_season_only": true,
       "address": "1475 Lower Water St, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Bicycle_Thief.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Bicycle_Thief.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": "2026-06-11T00:00:00.000Z",
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "seed": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "seed": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -746,9 +942,16 @@
       "patio_season_only": true,
       "address": "1256 Barrington St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Board_Room_Game_Cafe.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Board_Room_Game_Cafe.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -770,9 +973,16 @@
       "patio_season_only": true,
       "address": "1450 Ironstone Lane, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Brown_Hound_Public_House.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Brown_Hound_Public_House.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -794,9 +1004,16 @@
       "patio_season_only": true,
       "address": "1751 Lower Water St, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Cable_Wharf.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Cable_Wharf.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -818,9 +1035,16 @@
       "patio_season_only": true,
       "address": "1726 Argyle St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Dome.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Dome.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -842,9 +1066,16 @@
       "patio_season_only": true,
       "address": "1740 Argyle St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Five_Fishermen.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Five_Fishermen.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -866,9 +1097,16 @@
       "patio_season_only": true,
       "address": "1712 Market St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Keg_Steakhouse__Bar__Halifax.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Keg_Steakhouse__Bar__Halifax.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -890,9 +1128,16 @@
       "patio_season_only": true,
       "address": "1867 Upper Water St (Historic Properties), Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Lower_Deck.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Lower_Deck.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -922,9 +1167,16 @@
       "patio_season_only": true,
       "address": "5136 Prince St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Old_Triangle_Irish_Alehouse.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Old_Triangle_Irish_Alehouse.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "seed": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "seed": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -954,9 +1206,16 @@
       "patio_season_only": true,
       "address": "1575 Argyle St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Pint_Public_House__Halifax.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Pint_Public_House__Halifax.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "seed": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "seed": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -978,9 +1237,16 @@
       "patio_season_only": true,
       "address": "1855 Granville St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Split_Crow_Pub.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Split_Crow_Pub.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1010,9 +1276,16 @@
       "patio_season_only": true,
       "address": "1579 Grafton St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/The_Stubborn_Goat_Gastropub.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:The_Stubborn_Goat_Gastropub.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": "2026-06-11T00:00:00.000Z",
-      "data_sources": { "google_bootstrap": true, "seed": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "seed": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1034,9 +1307,16 @@
       "patio_season_only": true,
       "address": "5639 Spring Garden Rd, Halifax",
       "neighborhood": "Spring Garden",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Tim_Hortons.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Tim_Hortons.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1082,9 +1362,16 @@
       "patio_season_only": true,
       "address": "1256 Hollis St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Trident_Booksellers__Cafe.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Trident_Booksellers__Cafe.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1106,9 +1393,16 @@
       "patio_season_only": true,
       "address": "1325 Lower Water St, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Water_Polo_Restaurant.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Water_Polo_Restaurant.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1130,9 +1424,16 @@
       "patio_season_only": true,
       "address": "1549 Lower Water St, Halifax",
       "neighborhood": "Waterfront",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Waterfront_Warehouse.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Waterfront_Warehouse.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": "2026-06-11T00:00:00.000Z",
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1154,9 +1455,16 @@
       "patio_season_only": true,
       "address": "Barrington St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Weird_Harbour_Espresso_Bar.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Weird_Harbour_Espresso_Bar.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1178,9 +1486,16 @@
       "patio_season_only": true,
       "address": "5247 Morris St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Wired_Monk.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Wired_Monk.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1202,9 +1517,16 @@
       "patio_season_only": true,
       "address": "1996 Brunswick St, Halifax",
       "neighborhood": "Downtown",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Xenas_Bread_and_Butter_Ltd.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Xenas_Bread_and_Butter_Ltd.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": null,
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     },
@@ -1226,9 +1548,16 @@
       "patio_season_only": true,
       "address": "5686 Spring Garden Rd, Halifax",
       "neighborhood": "Spring Garden",
-      "photos": null,
+      "photos": [
+        {
+          "url": "/patio-photos/Your_Fathers_Moustache.jpg",
+          "html_attributions": ["SunSpot Halifax venue photo set"],
+          "photo_reference": "local:Your_Fathers_Moustache.jpg",
+          "fetched_at": "2026-07-01T00:00:00.000Z"
+        }
+      ],
       "last_verified_at": "2026-06-11T00:00:00.000Z",
-      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true },
+      "data_sources": { "google_bootstrap": true, "nominatim": true, "satellite_pass": true, "patio_photo_import": true },
       "created_at": "2026-06-11T00:00:00.000Z",
       "updated_at": "2026-06-11T00:00:00.000Z"
     }

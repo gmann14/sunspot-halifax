@@ -63,4 +63,5 @@ coordinates and run `pnpm precompute`. Corrected coordinates proposed by agent p
 - Hours, ratings, price levels and websites exist only for the 7 venues that overlapped the old seed
   data. The rest show "no hours" (treated as always open by the open/closed filter). Re-running a
   Google Places enrichment (needs an API key) or manual entry would fill these.
-- `patio-photos/` contains a photo for each of the 49 venues — they are not wired into the app.
+- Local photo assets are wired for 47 venue records. The duplicate-brand branches without unique
+  source photos remain null-safe: McDonald's (Spring Garden) and Tim Hortons (Barrington).
