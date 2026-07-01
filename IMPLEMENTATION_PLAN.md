@@ -5,7 +5,7 @@ and triaged feedback. Hand-edits survive only until the next plan pass; durable
 direction belongs in specs/ (here: `docs/`).
 
 Item statuses: `open | needs-spec | in-progress | escalate | blocked | done`
-(plan pass sets only `done` / `needs-review`; the rest are set by the harness or a human.)
+(a plan pass assigns only the first two statuses; the rest are set by the harness or a human.)
 
 ## Context (2026-07-01 plan pass)
 
@@ -69,7 +69,7 @@ The forecast data is already precomputed for ~13 months; the UI only surfaces
 today. Add a way to view a future day.
 - **Acceptance:** user can select a day within the precomputed window and see
   per-venue sun forecasts for it; degrades correctly at the window edge.
-- **Complexity:** high · **Status:** needs-spec
+- **Complexity:** high · **Status:** needs-review
 - **Spec:** `docs/spec.md` §2 Time Slider; §Data Model/venue_sun_forecast
 - **Inbox:** —
 - **Reason for needs-spec:** multiple valid UX designs (date picker vs
