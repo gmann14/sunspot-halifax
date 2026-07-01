@@ -60,8 +60,9 @@ coordinates and run `pnpm precompute`. Corrected coordinates proposed by agent p
 
 ## Data still missing (nice-to-have)
 
-- Hours, ratings, price levels and websites exist only for the 7 venues that overlapped the old seed
-  data. The rest show "no hours" (treated as always open by the open/closed filter). Re-running a
-  Google Places enrichment (needs an API key) or manual entry would fill these.
+- OSM-backed metadata now provides hours for 23/49 venues and websites for 27/49. Ratings and price
+  levels still exist only for the 7 venues that overlapped the old seed data; re-running a Google
+  Places enrichment (needs an API key) or targeted manual verification would fill those remaining
+  gaps without guessing.
 - Local photo assets are wired for 47 venue records. The duplicate-brand branches without unique
   source photos remain null-safe: McDonald's (Spring Garden) and Tim Hortons (Barrington).

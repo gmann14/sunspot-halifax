@@ -63,7 +63,7 @@ Supabase hit the free-project cap; the app was converted to fully static:
 ## Post-MVP (Phase 7+)
 
 - [ ] Verified patio polygons + multi-point sampling (`full_sun`/`partial_sun`)
-- [ ] Hours/ratings/websites for the 42 venues missing them (Google Places enrichment or manual)
+- [ ] Finish venue metadata enrichment — OSM-backed pass populated hours for 23/49 venues and websites for 27/49; ratings remain limited to the 7 seed-backed venues until a Google Places/API-backed refresh is available
 - [x] Wire `patio-photos/` into venue pages — 47 local photo assets served from `public/patio-photos/`, referenced by `src/data/venues.json`, and covered by `src/lib/venue-photos.test.ts`
 - [ ] Swipeable venue detail sheet (left/right between venues)
 - [ ] Custom cluster styling by dominant sun status

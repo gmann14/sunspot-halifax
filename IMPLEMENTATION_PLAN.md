@@ -57,7 +57,7 @@ Only 7/49 venues have hours & rating and 4/49 a website
 - **Acceptance:** hours/rating/website populated for the venues where the data
   exists and is verifiable; sources recorded in `data_sources`; `NEEDS-HUMAN.md`
   updated for anything unconfirmed; detail UI already renders these fields.
-- **Complexity:** med · **Status:** open
+- **Complexity:** med · **Status:** done
 - **Spec:** `docs/spec.md` §Data Bootstrapping Strategy; §Data Model/venues
 - **Inbox:** —
 - **Notes:** enrichment source (Google Places API vs manual) is a data-sourcing

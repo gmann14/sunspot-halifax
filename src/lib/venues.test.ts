@@ -11,7 +11,8 @@ import {
   sortByBestMatch,
   isVenueOpen,
 } from './venues'
-import type { VenueSunForecast, VenueWithForecast } from '@/types'
+import type { Venue, VenueSunForecast, VenueWithForecast } from '@/types'
+import venueData from '@/data/venues.json'
 
 describe('haversineDistance', () => {
   it('returns 0 for same point', () => {
@@ -276,5 +277,30 @@ describe('isVenueOpen', () => {
     // 3pm on a Wednesday in Halifax
     const wed = new Date('2026-06-24T15:00:00-03:00')
     expect(isVenueOpen(venue, wed)).toBe(true)
+  })
+})
+
+describe('venue metadata enrichment', () => {
+  const venues = venueData.venues as unknown as Venue[]
+
+  it('keeps externally enriched metadata tied to its source', () => {
+    // This prevents future data refreshes from silently mixing hand-entered
+    // metadata with source-backed OSM fields.
+    const osmEnriched = venues.filter((venue) => venue.data_sources?.osm_metadata)
+
+    expect(osmEnriched.length).toBeGreaterThanOrEqual(30)
+    expect(osmEnriched.every((venue) => venue.website || venue.phone || venue.hours)).toBe(true)
+    expect(venues.filter((venue) => venue.website).length).toBeGreaterThanOrEqual(25)
+    expect(venues.filter((venue) => venue.hours).length).toBeGreaterThanOrEqual(20)
+  })
+
+  it('uses normalized enriched hours in open and closed checks', () => {
+    // OSM opening_hours ranges are converted into the app's day-keyed schema;
+    // this catches range parsing mistakes that would break Hide Closed.
+    const birdsNest = venues.find((venue) => venue.id === 'birds-nest-cafe-catering')
+
+    expect(birdsNest).toBeDefined()
+    expect(isVenueOpen(birdsNest!, new Date('2026-07-04T10:00:00-03:00'))).toBe(true)
+    expect(isVenueOpen(birdsNest!, new Date('2026-07-05T10:00:00-03:00'))).toBe(false)
   })
 })
