@@ -16,6 +16,8 @@ import { MapSkeleton, VenueListSkeleton } from '@/components/LoadingSkeleton'
 import { useFavorites } from '@/lib/use-favorites'
 import { useRecentlyViewed } from '@/lib/use-recently-viewed'
 import { useOnboarding } from '@/lib/use-onboarding'
+import { useWalkingRoutes } from '@/lib/use-walking-routes'
+import { formatWalkingRouteTime } from '@/lib/walking-routes'
 import { trackEvent } from '@/lib/analytics'
 
 const Map = lazy(() => import('@/components/Map'))
@@ -82,6 +84,24 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
     })
   }, [venues, selectedTime])
 
+  const walkingDestinations = useMemo(
+    () =>
+      venuesAtTime.map((venue) => ({
+        id: venue.id,
+        lat: venue.lat,
+        lng: venue.lng,
+      })),
+    [venuesAtTime]
+  )
+  const walkingRoutes = useWalkingRoutes(userLocation, walkingDestinations)
+  const walkingRouteDistances = useMemo(() => {
+    const distances: Record<string, number | undefined> = {}
+    for (const [venueId, route] of Object.entries(walkingRoutes)) {
+      distances[venueId] = route.distanceMeters
+    }
+    return distances
+  }, [walkingRoutes])
+
   // Filter venues
   const filteredVenues = useMemo(() => {
     let result: VenueWithForecast[] = venuesAtTime
@@ -114,17 +134,17 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
 
     // Sort
     if (filters.sortBy === 'best_match') {
-      result = sortByBestMatch(result, userLocation?.lat, userLocation?.lng)
+      result = sortByBestMatch(result, userLocation?.lat, userLocation?.lng, walkingRouteDistances)
     } else if (filters.sortBy === 'distance' && userLocation) {
       result = [...result].sort(
         (a, b) =>
-          haversineDistance(userLocation.lat, userLocation.lng, a.lat, a.lng) -
-          haversineDistance(userLocation.lat, userLocation.lng, b.lat, b.lng)
+          (walkingRouteDistances[a.id] ?? haversineDistance(userLocation.lat, userLocation.lng, a.lat, a.lng)) -
+          (walkingRouteDistances[b.id] ?? haversineDistance(userLocation.lat, userLocation.lng, b.lat, b.lng))
       )
     }
 
     return result
-  }, [venuesAtTime, filters, selectedTime, userLocation, favorites])
+  }, [venuesAtTime, filters, selectedTime, userLocation, favorites, walkingRouteDistances])
 
   const allInShade = useMemo(
     () =>
@@ -269,6 +289,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
               onVenueClick={handleVenueClick}
               userLat={userLocation?.lat}
               userLng={userLocation?.lng}
+              walkingRoutes={walkingRoutes}
               selectedTime={selectedTime}
               isEmpty={filteredVenues.length === 0}
               hasFilters={hasActiveFilters}
@@ -290,6 +311,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
                   onVenueClick={handleVenueClick}
                   userLat={userLocation?.lat}
                   userLng={userLocation?.lng}
+                  walkingRoutes={walkingRoutes}
                   selectedTime={selectedTime}
                   isEmpty={false}
                   hasFilters={false}
@@ -330,6 +352,19 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
                 userLocation.lng,
                 selectedVenue.lat,
                 selectedVenue.lng
+              )
+            : undefined
+        }
+        walkingTimeText={
+          selectedVenue && userLocation
+            ? formatWalkingRouteTime(
+                walkingRoutes[selectedVenue.id],
+                haversineDistance(
+                  userLocation.lat,
+                  userLocation.lng,
+                  selectedVenue.lat,
+                  selectedVenue.lng
+                )
               )
             : undefined
         }

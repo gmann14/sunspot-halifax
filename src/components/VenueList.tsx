@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import type { VenueWithForecast } from '@/types'
 import { haversineDistance } from '@/lib/venues'
+import { formatWalkingRouteTime, type WalkingRouteMap } from '@/lib/walking-routes'
 import VenueCard from './VenueCard'
 import { NEIGHBORHOODS } from '@/lib/constants'
 import { trackEvent } from '@/lib/analytics'
@@ -12,6 +13,7 @@ interface VenueListProps {
   onVenueClick: (venue: VenueWithForecast) => void
   userLat?: number
   userLng?: number
+  walkingRoutes?: WalkingRouteMap
   selectedTime: Date
   isEmpty: boolean
   hasFilters: boolean
@@ -27,6 +29,7 @@ function VenueCards({
   onVenueClick,
   userLat,
   userLng,
+  walkingRoutes = {},
   selectedTime,
   isFavorite,
   onToggleFavorite,
@@ -35,6 +38,7 @@ function VenueCards({
   onVenueClick: (venue: VenueWithForecast) => void
   userLat?: number
   userLng?: number
+  walkingRoutes?: WalkingRouteMap
   selectedTime: Date
   isFavorite?: (venueId: string) => boolean
   onToggleFavorite?: (venueId: string) => void
@@ -53,6 +57,7 @@ function VenueCards({
             venue={venue}
             onClick={() => onVenueClick(venue)}
             distanceMeters={distance}
+            walkingTimeText={formatWalkingRouteTime(walkingRoutes[venue.id], distance)}
             selectedTime={selectedTime}
             isFavorite={isFavorite?.(venue.id)}
             onToggleFavorite={onToggleFavorite}
@@ -68,6 +73,7 @@ export default function VenueList({
   onVenueClick,
   userLat,
   userLng,
+  walkingRoutes,
   selectedTime,
   isEmpty,
   hasFilters,
@@ -155,6 +161,7 @@ export default function VenueList({
           onVenueClick={onVenueClick}
           userLat={userLat}
           userLng={userLng}
+          walkingRoutes={walkingRoutes}
           selectedTime={selectedTime}
           isFavorite={isFavorite}
           onToggleFavorite={onToggleFavorite}
@@ -170,6 +177,7 @@ export default function VenueList({
       onVenueClick={onVenueClick}
       userLat={userLat}
       userLng={userLng}
+      walkingRoutes={walkingRoutes}
       selectedTime={selectedTime}
       isFavorite={isFavorite}
       onToggleFavorite={onToggleFavorite}

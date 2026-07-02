@@ -20,7 +20,7 @@ function makeVenue(id: string, name: string): VenueWithForecast {
     price_level: null,
     hours: null,
     patio_season_only: true,
-    address: null,
+    address: '123 Test Street',
     neighborhood: null,
     photos: null,
     last_verified_at: null,
@@ -76,5 +76,39 @@ describe('VenueDetailSheet navigation controls', () => {
     expect(html).toContain('<button type="button" disabled=""')
     expect(html).toContain('aria-label="Previous venue"')
     expect(html).toContain('aria-label="Next venue"')
+  })
+})
+
+describe('VenueDetailSheet walking time', () => {
+  it('renders routed walking time in the address row when available', () => {
+    // Why: the detail sheet is the decision point before opening directions,
+    // so it must use the same real routed ETA shown in the venue list.
+    const html = renderToStaticMarkup(
+      <VenueDetailSheet
+        venue={first}
+        onClose={() => {}}
+        distanceMeters={80}
+        walkingTimeText="8 min walk"
+        selectedTime={selectedTime}
+      />
+    )
+
+    expect(html).toContain('8 min walk')
+    expect(html).not.toContain('1 min walk')
+  })
+
+  it('keeps approximate walking time as the detail fallback', () => {
+    // Why: route provider failures should not remove useful walking context
+    // from the sheet when a user has already shared their location.
+    const html = renderToStaticMarkup(
+      <VenueDetailSheet
+        venue={first}
+        onClose={() => {}}
+        distanceMeters={400}
+        selectedTime={selectedTime}
+      />
+    )
+
+    expect(html).toContain('5 min walk')
   })
 })

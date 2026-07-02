@@ -199,7 +199,8 @@ export function bestSunWindow(
 export function sortByBestMatch(
   venues: VenueWithForecast[],
   userLat?: number,
-  userLng?: number
+  userLng?: number,
+  routeDistancesByVenueId: Record<string, number | undefined> = {}
 ): VenueWithForecast[] {
   return [...venues].sort((a, b) => {
     const aIsSunny = a.current_status === 'sun'
@@ -227,8 +228,8 @@ export function sortByBestMatch(
 
     // Tie-breaker: distance
     if (userLat !== undefined && userLng !== undefined) {
-      const aDist = haversineDistance(userLat, userLng, a.lat, a.lng)
-      const bDist = haversineDistance(userLat, userLng, b.lat, b.lng)
+      const aDist = routeDistancesByVenueId[a.id] ?? haversineDistance(userLat, userLng, a.lat, a.lng)
+      const bDist = routeDistancesByVenueId[b.id] ?? haversineDistance(userLat, userLng, b.lat, b.lng)
       if (Math.abs(aDist - bDist) > 10) return aDist - bDist
     }
 

@@ -113,7 +113,7 @@ routing API.
 - **Acceptance:** displayed walking time comes from a routing provider with a
   graceful fallback to the current haversine estimate on failure/timeout; no
   key leaks client-side beyond what the provider allows.
-- **Complexity:** med · **Status:** open
+- **Complexity:** med · **Status:** done
 - **Spec:** `docs/spec.md` §Distance & Walking Time
 - **Inbox:** —
 

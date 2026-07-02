@@ -19,6 +19,7 @@ interface VenueDetailSheetProps {
   navigationVenues?: VenueWithForecast[]
   onNavigateVenue?: (venue: VenueWithForecast) => void
   distanceMeters?: number
+  walkingTimeText?: string
   selectedTime: Date
   isFavorite?: boolean
   onToggleFavorite?: (venueId: string) => void
@@ -30,6 +31,7 @@ export default function VenueDetailSheet({
   navigationVenues = [],
   onNavigateVenue,
   distanceMeters,
+  walkingTimeText,
   selectedTime,
   isFavorite,
   onToggleFavorite,
@@ -248,7 +250,7 @@ export default function VenueDetailSheet({
             <p className="text-sm text-gray-500 mt-2">
               📍 {venue.address}
               {distanceMeters !== undefined && (
-                <span> · {formatWalkingTime(distanceMeters)}</span>
+                <span> · {walkingTimeText ?? formatWalkingTime(distanceMeters)}</span>
               )}
             </p>
           )}

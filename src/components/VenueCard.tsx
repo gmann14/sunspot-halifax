@@ -9,6 +9,7 @@ interface VenueCardProps {
   venue: VenueWithForecast
   onClick: () => void
   distanceMeters?: number
+  walkingTimeText?: string
   selectedTime: Date
   isFavorite?: boolean
   onToggleFavorite?: (venueId: string) => void
@@ -18,6 +19,7 @@ export default function VenueCard({
   venue,
   onClick,
   distanceMeters,
+  walkingTimeText,
   selectedTime,
   isFavorite,
   onToggleFavorite,
@@ -84,7 +86,7 @@ export default function VenueCard({
           <div className="text-right">
             {distanceMeters !== undefined && (
               <span className="text-xs text-gray-400">
-                {formatWalkingTime(distanceMeters)} 🚶
+                {walkingTimeText ?? formatWalkingTime(distanceMeters)} 🚶
               </span>
             )}
             <div className="text-[10px] text-gray-400 mt-0.5">{typeBadge}</div>
