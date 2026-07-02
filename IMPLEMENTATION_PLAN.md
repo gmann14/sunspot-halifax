@@ -82,7 +82,7 @@ venues can report partial sun.
 - **Acceptance:** verified-patio venues sample multiple points inside a patio
   polygon; engine + types expose a `full_sun` / `partial_sun` distinction; UI
   and forecasts reflect it; existing single-point venues unaffected.
-- **Complexity:** high · **Status:** needs-spec
+- **Complexity:** high · **Status:** needs-review
 - **Spec:** `docs/spec.md` §4 Patio Point Estimation; §1 Shadow Map
 - **Inbox:** —
 - **Reason for needs-spec:** touches the engine (`src/lib/shadow-engine.ts`),

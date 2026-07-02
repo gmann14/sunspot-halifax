@@ -25,3 +25,11 @@ Spec ready for review — sunspot-halifax#4 — Multi-day forecast UI (tomorrow 
 - type: blocking
 - status: open
 - kind: approval
+
+## q-2026-07-02-001  [blocking]  item: sunspot-halifax#5
+Spec ready for review — sunspot-halifax#5 — Verified patio polygons + multi-point sampling (`full_sun` / `partial_sun`).
+1. Approve — promote to open, the cheap lane picks it up next
+2. Not yet — leave at needs-review (edit the spec, or tell me what's off)
+- type: blocking
+- status: open
+- kind: approval
