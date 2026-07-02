@@ -5,6 +5,13 @@ import mapboxgl from 'mapbox-gl'
 import type { VenueWithForecast } from '@/types'
 import { HALIFAX_CENTER, MAP_DEFAULT_ZOOM } from '@/lib/constants'
 import { trackEvent } from '@/lib/analytics'
+import {
+  CLUSTER_STATUS_COLORS,
+  clusterColorExpression,
+  clusterStatusProperties,
+  clusterSummaryExpression,
+  venueToGeoJSON,
+} from '@/lib/map-clusters'
 
 interface MapProps {
   venues: VenueWithForecast[]
@@ -19,22 +26,6 @@ const CLUSTER_LAYER = 'venue-clusters'
 const CLUSTER_COUNT_LAYER = 'venue-cluster-count'
 const PIN_LAYER = 'venue-pins'
 const SELECTED_PIN_LAYER = 'venue-pin-selected'
-
-function venueToGeoJSON(venues: VenueWithForecast[]): GeoJSON.FeatureCollection {
-  return {
-    type: 'FeatureCollection',
-    features: venues.map((v) => ({
-      type: 'Feature' as const,
-      geometry: { type: 'Point' as const, coordinates: [v.lng, v.lat] },
-      properties: {
-        id: v.id,
-        name: v.name,
-        status: v.current_status ?? 'unknown',
-        confidence: v.patio_confidence,
-      },
-    })),
-  }
-}
 
 export default function Map({
   venues,
@@ -98,16 +89,18 @@ export default function Map({
         cluster: true,
         clusterMaxZoom: 15,
         clusterRadius: 50,
+        clusterProperties: clusterStatusProperties(),
       })
 
-      // Cluster circles
+      // Cluster circles use Mapbox's clusterProperties counts so the color
+      // follows the majority sun state as the time slider updates the source.
       map.addLayer({
         id: CLUSTER_LAYER,
         type: 'circle',
         source: SOURCE_ID,
         filter: ['has', 'point_count'],
         paint: {
-          'circle-color': '#F59E0B',
+          'circle-color': clusterColorExpression(),
           'circle-radius': ['step', ['get', 'point_count'], 20, 5, 25, 10, 30],
           'circle-stroke-width': 3,
           'circle-stroke-color': '#ffffff',
@@ -121,9 +114,9 @@ export default function Map({
         source: SOURCE_ID,
         filter: ['has', 'point_count'],
         layout: {
-          'text-field': '{point_count_abbreviated}',
+          'text-field': clusterSummaryExpression(),
           'text-font': ['DIN Pro Medium', 'Arial Unicode MS Bold'],
-          'text-size': 13,
+          'text-size': 12,
           'text-allow-overlap': true,
         },
         paint: {
@@ -141,9 +134,9 @@ export default function Map({
           'circle-color': [
             'match',
             ['get', 'status'],
-            'sun', '#F59E0B',
-            'shade', '#9CA3AF',
-            '#D1D5DB',
+            'sun', CLUSTER_STATUS_COLORS.sun,
+            'shade', CLUSTER_STATUS_COLORS.shade,
+            CLUSTER_STATUS_COLORS.unknown,
           ],
           'circle-radius': 10,
           'circle-stroke-width': 3,

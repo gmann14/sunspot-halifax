@@ -62,7 +62,7 @@ You want to sit on a sunny patio. You don't know which ones are actually in the 
 ### 4. Venue Markers
 - Pins on map for restaurants/bars/cafes with estimated or verified patio locations
 - Each pin shows: name, predicted sun status, confidence label (`Estimated` or `Verified`)
-- Pin clustering in dense areas (Halifax waterfront has 10+ patios within 200m) — use Mapbox built-in clustering with count badge (standard styling; custom sun-status cluster styling is post-MVP)
+- Pin clustering in dense areas (Halifax waterfront has 10+ patios within 200m) — use Mapbox built-in clustering with count badge and dominant sun-status styling (`sun`, `shade`, or `unknown`) that updates with the selected time slot.
 - **Cluster tap behavior:** tapping a cluster zooms the map to reveal individual pins. If all pins are already visible at current zoom, expand radially.
 - Minimum tap target: 44x44pt per Apple HIG
 - Pins appear at zoom level 14+; below that, clusters only
@@ -824,7 +824,7 @@ CREATE TABLE user_submissions (
 ### Phase 7: Growth & Business (Post-MVP)
 - [ ] Verified patio polygons + multi-point sampling (`full_sun`/`partial_sun` classification)
 - [ ] Swipeable bottom sheet (left/right between venues)
-- [ ] Custom cluster styling (dominant sun status)
+- [x] Custom cluster styling (dominant sun status)
 - [ ] Service worker caching for offline/degraded support
 - [ ] "Claim Your Patio" for businesses (polygon editor, verified badge)
 - [ ] Promoted/sponsored pins

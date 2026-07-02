@@ -103,7 +103,7 @@ Color map clusters by the dominant sun status of their members.
 - **Acceptance:** clusters render a color/summary reflecting the majority sun
   status; updates as the time slider moves; falls back gracefully when WebGL is
   unavailable.
-- **Complexity:** low · **Status:** open
+- **Complexity:** low · **Status:** done
 - **Spec:** `docs/spec.md` §11 Tapping a Cluster; §4 Venue Markers
 - **Inbox:** —
 

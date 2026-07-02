@@ -66,7 +66,7 @@ Supabase hit the free-project cap; the app was converted to fully static:
 - [ ] Finish venue metadata enrichment — OSM-backed pass populated hours for 23/49 venues and websites for 27/49; ratings remain limited to the 7 seed-backed venues until a Google Places/API-backed refresh is available
 - [x] Wire `patio-photos/` into venue pages — 47 local photo assets served from `public/patio-photos/`, referenced by `src/data/venues.json`, and covered by `src/lib/venue-photos.test.ts`
 - [x] Swipeable venue detail sheet — left/right swipe, arrow-key navigation, visible previous/next controls, and reduced-motion-safe transitions
-- [ ] Custom cluster styling by dominant sun status
+- [x] Custom cluster styling by dominant sun status — Mapbox clusterProperties count sun/shade/unknown members; clusters color and label by the dominant status as the time slider updates.
 - [ ] Real routing API for walking times (currently haversine)
 - [ ] Multi-day forecast (tomorrow, weekend planning — the data is already precomputed!)
 - [ ] Tree shadow accuracy upgrade (ShadeMap LiDAR data)
