@@ -10,7 +10,7 @@
  *     the same sun/shade verdicts. This guards against geometry bugs in the
  *     PostGIS → TypeScript port.
  *
- * Run: pnpm validate-forecasts [-- --days 2026-06-11,2026-12-21 --venues 5]
+ * Run: pnpm validate-forecasts [-- --days 2026-07-11,2026-12-21 --venues 5]
  */
 
 import { readFileSync, readdirSync } from 'fs'
@@ -92,7 +92,7 @@ function parseArgs() {
     return i >= 0 ? argv[i + 1] : undefined
   }
   return {
-    days: (get('--days') ?? '2026-06-11,2026-09-15,2026-12-21').split(','),
+    days: (get('--days') ?? '2026-07-11,2026-09-15,2026-12-21').split(','),
     venueCount: parseInt(get('--venues') ?? '6', 10),
   }
 }

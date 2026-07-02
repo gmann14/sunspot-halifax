@@ -10,7 +10,7 @@
 - For public repos, keep this file free of secrets, credentials, private customer details, and unpublished personal context.
 
 > Source of truth for project status. Updated after every work session.
-> Last updated: 2026-06-11
+> Last updated: 2026-07-01
 
 ## Phases 0–5: ✅ ALL DONE
 
@@ -50,7 +50,7 @@ Supabase hit the free-project cap; the app was converted to fully static:
 
 ### 🔁 Recurring maintenance
 
-- [ ] **Regenerate forecasts before the window expires** (committed window: 2026-06 → 2027-06). `pnpm precompute && pnpm validate-forecasts`, commit, deploy.
+- [ ] **Regenerate forecasts before the window expires** (committed window: 2026-07 → 2027-07). `pnpm precompute && pnpm validate-forecasts`, commit, deploy.
 
 ### 🤖 Automatable Tasks (Claude can do these)
 

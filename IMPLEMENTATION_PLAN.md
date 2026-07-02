@@ -122,7 +122,7 @@ Recurring: regenerate before the committed window expires (current window
 2026-06 → 2027-06; valid at this pass).
 - **Acceptance:** `pnpm precompute && pnpm validate-forecasts` re-run, new
   `src/data/forecasts/*.json` committed, window extended, validation green.
-- **Complexity:** low · **Status:** open
+- **Complexity:** low · **Status:** done
 - **Spec:** `docs/spec.md` §Data Refresh; CLAUDE.md §Architecture
 - **Inbox:** —
 - **Notes:** not urgent yet (~11 months of runway); listed so it isn't forgotten.

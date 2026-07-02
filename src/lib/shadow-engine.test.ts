@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
 import path from 'path'
 import {
   pointInRing,
@@ -186,14 +186,25 @@ describe('precomputed forecast data matches the engine', () => {
     readFileSync(path.join(root, 'data', 'buildings.json'), 'utf-8')
   ) as { buildings: BuildingFootprint[] }
   const month = JSON.parse(
-    readFileSync(path.join(root, 'src', 'data', 'forecasts', '2026-06.json'), 'utf-8')
+    readFileSync(path.join(root, 'src', 'data', 'forecasts', '2026-07.json'), 'utf-8')
   ) as ForecastMonth
 
   const STATUS_CHAR: Record<string, string> = { sun: 's', shade: 'h', unknown: 'u' }
   const sampleSlugs = ['the-bicycle-thief', 'your-fathers-moustache', 'henry-house']
-  const sampleDays = ['2026-06-11', '2026-06-21']
+  const sampleDays = ['2026-07-11', '2026-07-21']
+
+  it('keeps the committed forecast window on the refreshed 13-month range', () => {
+    // This prevents recurring maintenance from leaving the app pinned to the
+    // previous generated window after adding the next terminal month.
+    const forecastDir = path.join(root, 'src', 'data', 'forecasts')
+    expect(existsSync(path.join(forecastDir, '2026-06.json'))).toBe(false)
+    expect(existsSync(path.join(forecastDir, '2026-07.json'))).toBe(true)
+    expect(existsSync(path.join(forecastDir, '2027-07.json'))).toBe(true)
+  })
 
   it('slot grid matches generateDaySlots', () => {
+    // If the precompute slot grid drifts, decoded venue forecasts will no
+    // longer line up with the time slider's 15-minute daylight slots.
     for (const dayKey of sampleDays) {
       const day = month.days[dayKey]
       expect(day).toBeDefined()
@@ -204,6 +215,8 @@ describe('precomputed forecast data matches the engine', () => {
   })
 
   it('recomputing sample venues/days reproduces the stored statuses exactly', () => {
+    // Regenerated JSON must remain a pure cache of the shadow engine rather
+    // than a divergent data source with stale or hand-edited status strings.
     for (const slug of sampleSlugs) {
       const venue = venuesJson.venues.find((v) => v.slug === slug)
       expect(venue).toBeDefined()
@@ -223,6 +236,8 @@ describe('precomputed forecast data matches the engine', () => {
   })
 
   it('every venue in venues.json has statuses for every day of the month', () => {
+    // A missing slug would make that venue show unknown despite the month
+    // being available, so maintenance must cover the full canonical venue set.
     const slugs = venuesJson.venues.map((v) => v.slug)
     for (const [dayKey, day] of Object.entries(month.days)) {
       for (const slug of slugs) {
