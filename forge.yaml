@@ -1,6 +1,6 @@
 project: sunspot-halifax
-discord_channel: sunspot-halifax    # parent channel
-discord_thread: forge        # thread inside it for this project's Forge activity
+discord_channel: forge    # parent channel — per-project channels don't exist; one #forge channel, per-project threads (pdf2md pattern)
+discord_thread: sunspot-halifax        # thread inside #forge for this project's Forge activity
 priority: 5
 merge_policy: branch-pr        # commit-main | branch-pr | branch-pr-automerge | ask
 specs_dir: docs         # directory the plan pass reads specs from
