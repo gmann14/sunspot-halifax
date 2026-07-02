@@ -39,5 +39,6 @@ Spec ready for review — sunspot-halifax#10 — Tree-shadow accuracy upgrade (L
 1. Approve — promote to open, the cheap lane picks it up next
 2. Not yet — leave at needs-review (edit the spec, or tell me what's off)
 - type: blocking
-- status: open
+- status: answered
 - kind: approval
+- answer: multi-day forecast ui approved patio polygons approved tree shadow accuracy upgrade approved, though do we think we'll manage to get this accurate enough?
