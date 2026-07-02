@@ -94,7 +94,7 @@ Let users swipe left/right between venues in the bottom sheet.
 - **Acceptance:** horizontal swipe advances to the next/previous venue in the
   current sorted/filtered list; keyboard + a11y equivalents; respects
   `prefers-reduced-motion`.
-- **Complexity:** med · **Status:** open
+- **Complexity:** med · **Status:** done
 - **Spec:** `docs/spec.md` §Bottom Sheet Behavior
 - **Inbox:** —
 

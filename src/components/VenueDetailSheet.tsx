@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { VenueWithForecast } from '@/types'
 import { formatPriceLevel, isVenueOpen, formatWalkingTime } from '@/lib/venues'
 import { formatTimeAT } from '@/lib/suncalc-helpers'
+import {
+  classifyVenueSheetGesture,
+  getVenueNavigationState,
+  type VenueSheetDirection,
+} from '@/lib/venue-sheet-navigation'
 import ForecastBar from './ForecastBar'
 import ShareButton from './ShareButton'
 import ReportProblemModal from './ReportProblemModal'
@@ -11,6 +16,8 @@ import ReportProblemModal from './ReportProblemModal'
 interface VenueDetailSheetProps {
   venue: VenueWithForecast | null
   onClose: () => void
+  navigationVenues?: VenueWithForecast[]
+  onNavigateVenue?: (venue: VenueWithForecast) => void
   distanceMeters?: number
   selectedTime: Date
   isFavorite?: boolean
@@ -20,45 +27,88 @@ interface VenueDetailSheetProps {
 export default function VenueDetailSheet({
   venue,
   onClose,
+  navigationVenues = [],
+  onNavigateVenue,
   distanceMeters,
   selectedTime,
   isFavorite,
   onToggleFavorite,
 }: VenueDetailSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null)
+  const startX = useRef(0)
   const startY = useRef(0)
+  const currentX = useRef(0)
   const currentY = useRef(0)
   const [reportOpen, setReportOpen] = useState(false)
+
+  const navigationState = getVenueNavigationState(navigationVenues, venue?.id)
+  const canNavigatePrevious = !!navigationState.previousVenue && !!onNavigateVenue
+  const canNavigateNext = !!navigationState.nextVenue && !!onNavigateVenue
+
+  function navigateVenue(direction: VenueSheetDirection) {
+    const target =
+      direction === 'previous'
+        ? navigationState.previousVenue
+        : navigationState.nextVenue
+    if (sheetRef.current) {
+      sheetRef.current.style.transform = ''
+    }
+    if (!target || !onNavigateVenue) return
+    onNavigateVenue(target)
+  }
 
   useEffect(() => {
     if (!venue) return
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowLeft') navigateVenue('previous')
+      if (e.key === 'ArrowRight') navigateVenue('next')
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [venue, onClose])
+  }, [venue, onClose, navigationState.previousVenue, navigationState.nextVenue, onNavigateVenue])
 
   function handleTouchStart(e: React.TouchEvent) {
+    startX.current = e.touches[0].clientX
     startY.current = e.touches[0].clientY
+    currentX.current = startX.current
+    currentY.current = startY.current
   }
 
   function handleTouchMove(e: React.TouchEvent) {
+    currentX.current = e.touches[0].clientX
     currentY.current = e.touches[0].clientY
-    const diff = currentY.current - startY.current
-    if (diff > 0 && sheetRef.current) {
-      sheetRef.current.style.transform = `translateY(${diff}px)`
+    const diffX = currentX.current - startX.current
+    const diffY = currentY.current - startY.current
+    const action = classifyVenueSheetGesture(diffX, diffY)
+
+    if (!sheetRef.current) return
+
+    if (action === 'previous' || action === 'next') {
+      sheetRef.current.style.transform = `translateX(${diffX}px)`
+      return
+    }
+
+    if (diffY > 0) {
+      sheetRef.current.style.transform = `translateY(${diffY}px)`
     }
   }
 
   function handleTouchEnd() {
-    const diff = currentY.current - startY.current
-    if (diff > 100) {
+    const diffX = currentX.current - startX.current
+    const diffY = currentY.current - startY.current
+    const action = classifyVenueSheetGesture(diffX, diffY)
+
+    if (action === 'close') {
       onClose()
+    } else if (action === 'previous' || action === 'next') {
+      navigateVenue(action)
     } else if (sheetRef.current) {
       sheetRef.current.style.transform = ''
     }
+    startX.current = 0
     startY.current = 0
+    currentX.current = 0
     currentY.current = 0
   }
 
@@ -103,7 +153,7 @@ export default function VenueDetailSheet({
       {/* Sheet */}
       <div
         ref={sheetRef}
-        className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-xl max-h-[85vh] overflow-y-auto transition-transform"
+        className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-xl max-h-[85vh] overflow-y-auto transition-transform motion-reduce:transition-none"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -141,6 +191,35 @@ export default function VenueDetailSheet({
               </button>
             )}
           </div>
+
+          {onNavigateVenue && navigationState.total > 1 && (
+            <div className="mt-3 flex items-center justify-between gap-3" aria-label="Venue navigation">
+              <button
+                type="button"
+                onClick={() => navigateVenue('previous')}
+                disabled={!canNavigatePrevious}
+                className="min-h-[36px] min-w-[44px] rounded-lg border border-gray-200 px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Previous venue"
+              >
+                ←
+              </button>
+              <p className="text-xs font-medium text-gray-400">
+                {navigationState.currentIndex >= 0
+                  ? `${navigationState.currentIndex + 1} of ${navigationState.total}`
+                  : `${navigationState.total} venues`}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigateVenue('next')}
+                disabled={!canNavigateNext}
+                className="min-h-[36px] min-w-[44px] rounded-lg border border-gray-200 px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Next venue"
+              >
+                →
+              </button>
+            </div>
+          )}
+
           <p
             className={`text-sm mt-1 font-medium ${
               isSunny ? 'text-amber-600' : 'text-gray-500'

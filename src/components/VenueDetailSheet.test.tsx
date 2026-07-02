@@ -1,0 +1,80 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import type { VenueWithForecast } from '@/types'
+import VenueDetailSheet from './VenueDetailSheet'
+
+function makeVenue(id: string, name: string): VenueWithForecast {
+  return {
+    id,
+    name,
+    slug: id,
+    type: 'restaurant',
+    lat: 44.6488,
+    lng: -63.5752,
+    sun_query_point: { type: 'Point', coordinates: [-63.5752, 44.6488] },
+    patio_confidence: 'estimated',
+    google_place_id: null,
+    website: null,
+    phone: null,
+    rating: null,
+    price_level: null,
+    hours: null,
+    patio_season_only: true,
+    address: null,
+    neighborhood: null,
+    photos: null,
+    last_verified_at: null,
+    data_sources: null,
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z',
+    current_status: 'sun',
+    continuous_sun_minutes: 60,
+    minutes_until_sun: null,
+  }
+}
+
+const first = makeVenue('first', 'First Patio')
+const second = makeVenue('second', 'Second Patio')
+const third = makeVenue('third', 'Third Patio')
+const selectedTime = new Date('2026-07-01T16:00:00.000Z')
+
+describe('VenueDetailSheet navigation controls', () => {
+  it('renders accessible previous and next controls with position context', () => {
+    // Why: keyboard and assistive-technology users need an explicit equivalent
+    // for the swipe gesture, and the index text confirms the controls follow
+    // the current sorted/filtered venue list.
+    const html = renderToStaticMarkup(
+      <VenueDetailSheet
+        venue={second}
+        onClose={() => {}}
+        navigationVenues={[first, second, third]}
+        onNavigateVenue={() => {}}
+        selectedTime={selectedTime}
+      />
+    )
+
+    expect(html).toContain('aria-label="Previous venue"')
+    expect(html).toContain('aria-label="Next venue"')
+    expect(html).toContain('2 of 3')
+    expect(html).not.toContain('disabled=""')
+  })
+
+  it('disables unavailable edge navigation instead of wrapping', () => {
+    // Why: edge behavior should be explicit in the rendered UI so users do not
+    // expect a circular carousel that can jump away from their filtered list.
+    const html = renderToStaticMarkup(
+      <VenueDetailSheet
+        venue={first}
+        onClose={() => {}}
+        navigationVenues={[first, second, third]}
+        onNavigateVenue={() => {}}
+        selectedTime={selectedTime}
+      />
+    )
+
+    expect(html).toContain('1 of 3')
+    expect(html).toContain('<button type="button" disabled=""')
+    expect(html).toContain('aria-label="Previous venue"')
+    expect(html).toContain('aria-label="Next venue"')
+  })
+})

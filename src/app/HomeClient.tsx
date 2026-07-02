@@ -321,6 +321,8 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
       <VenueDetailSheet
         venue={selectedVenue}
         onClose={() => setSelectedVenue(null)}
+        navigationVenues={filteredVenues}
+        onNavigateVenue={handleVenueClick}
         distanceMeters={
           selectedVenue && userLocation
             ? haversineDistance(
