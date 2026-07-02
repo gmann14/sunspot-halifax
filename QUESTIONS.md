@@ -33,3 +33,11 @@ Spec ready for review — sunspot-halifax#5 — Verified patio polygons + multi-
 - type: blocking
 - status: open
 - kind: approval
+
+## q-2026-07-02-002  [blocking]  item: sunspot-halifax#10
+Spec ready for review — sunspot-halifax#10 — Tree-shadow accuracy upgrade (LiDAR).
+1. Approve — promote to open, the cheap lane picks it up next
+2. Not yet — leave at needs-review (edit the spec, or tell me what's off)
+- type: blocking
+- status: open
+- kind: approval
