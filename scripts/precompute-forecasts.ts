@@ -17,7 +17,7 @@
  *           "2026-06-11": {
  *             start: <epoch ms of first 15-min slot>,
  *             count: <number of slots>,
- *             venues: { "<slug>": "sssshhh..." }   // s=sun h=shade u=unknown
+ *             venues: { "<slug>": "sssshhh..." }   // s=sun p=partial h=shade u=unknown
  *           }
  *         }
  *       }
@@ -38,10 +38,14 @@ import { generateDaySlots } from '../src/lib/suncalc-helpers'
 import {
   prepareVenueContext,
   classifySlot,
+  classifyPatioSlot,
+  samplePatioPoints,
   type BuildingFootprint,
+  type VenueObstructionContext,
 } from '../src/lib/shadow-engine'
 import { FORECAST_SLOT_MINUTES } from '../src/lib/constants'
 import { loadCanopyFootprints } from './canopy-data'
+import type { SunStatus } from '../src/types'
 
 const ROOT = path.join(__dirname, '..')
 const OUT_DIR = path.join(ROOT, 'src', 'data', 'forecasts')
@@ -51,9 +55,32 @@ interface VenueRow {
   lat: number
   lng: number
   sun_query_point: { type: string; coordinates: [number, number] }
+  patio_polygon?: GeoJSON.Polygon | null
 }
 
-const STATUS_CHAR: Record<string, string> = { sun: 's', shade: 'h', unknown: 'u' }
+const STATUS_CHAR: Record<SunStatus, string> = {
+  sun: 's',
+  partial_sun: 'p',
+  shade: 'h',
+  unknown: 'u',
+}
+
+interface SinglePointContext {
+  kind: 'point'
+  venue: VenueRow
+  pLat: number
+  pLng: number
+  ctx: VenueObstructionContext
+}
+
+interface PolygonContext {
+  kind: 'polygon'
+  venue: VenueRow
+  points: [number, number][]
+  contexts: VenueObstructionContext[]
+}
+
+type VenueContext = SinglePointContext | PolygonContext
 
 function parseArgs(): { start: string; months: number } {
   const argv = process.argv.slice(2)
@@ -96,16 +123,29 @@ async function main() {
 
   // Slot-independent obstruction context per venue (replaces buildings_within_radius)
   console.log('Preparing per-venue obstruction contexts...')
-  const contexts = venues.map((v) => {
+  const contexts: VenueContext[] = venues.map((v) => {
     const pLng = v.sun_query_point?.coordinates?.[0] ?? v.lng
     const pLat = v.sun_query_point?.coordinates?.[1] ?? v.lat
+    if (v.patio_polygon) {
+      const points = samplePatioPoints(v.patio_polygon)
+      return {
+        kind: 'polygon',
+        venue: v,
+        points,
+        contexts: points.map(([lng, lat]) => prepareVenueContext(lat, lng, obstructions)),
+      }
+    }
     const ctx = prepareVenueContext(pLat, pLng, obstructions)
-    return { venue: v, pLat, pLng, ctx }
+    return { kind: 'point', venue: v, pLat, pLng, ctx }
   })
-  for (const { venue, ctx } of contexts) {
-    if (ctx.lowCoverage) {
+  for (const context of contexts) {
+    const lowCoverage = context.kind === 'polygon'
+      ? context.contexts.length > 0 && context.contexts.every((ctx) => ctx.lowCoverage)
+      : context.ctx.lowCoverage
+    if (lowCoverage) {
+      const ctx = context.kind === 'polygon' ? context.contexts[0] : context.ctx
       console.warn(
-        `  WARNING: ${venue.slug} has <50% height coverage ` +
+        `  WARNING: ${context.venue.slug} has <50% height coverage ` +
         `(${ctx.withHeightWithinRadius}/${ctx.totalWithinRadius}) — all slots will be 'unknown'`
       )
     }
@@ -131,12 +171,15 @@ async function main() {
       if (slots.length === 0) continue
 
       const venueStatuses: Record<string, string> = {}
-      for (const { venue, pLat, pLng, ctx } of contexts) {
+      for (const context of contexts) {
         let s = ''
         for (const slot of slots) {
-          s += STATUS_CHAR[classifySlot(pLat, pLng, slot, ctx)]
+          const status = context.kind === 'polygon'
+            ? classifyPatioSlot(context.points, slot, context.contexts)
+            : classifySlot(context.pLat, context.pLng, slot, context.ctx)
+          s += STATUS_CHAR[status]
         }
-        venueStatuses[venue.slug] = s
+        venueStatuses[context.venue.slug] = s
       }
 
       days[dayKey] = {

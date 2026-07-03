@@ -19,7 +19,7 @@ export interface ForecastDay {
   start: number
   /** Number of contiguous slots */
   count: number
-  /** slug → status string ('s'=sun, 'h'=shade, 'u'=unknown), one char per slot */
+  /** slug → status string ('s'=sun, 'p'=partial sun, 'h'=shade, 'u'=unknown), one char per slot */
   venues: Record<string, string>
 }
 
@@ -31,6 +31,7 @@ export interface ForecastMonth {
 
 const STATUS_BY_CHAR: Record<string, SunStatus> = {
   s: 'sun',
+  p: 'partial_sun',
   h: 'shade',
   u: 'unknown',
 }

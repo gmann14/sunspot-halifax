@@ -120,11 +120,15 @@ export default function VenueDetailSheet({
 
   const isOpen = isVenueOpen(venue, selectedTime)
   const isSunny = venue.current_status === 'sun'
+  const isPartialSun = venue.current_status === 'partial_sun'
 
   const sunStatusText = (() => {
     if (isSunny && venue.continuous_sun_minutes) {
       const endTime = new Date(selectedTime.getTime() + venue.continuous_sun_minutes * 60000)
       return `Sunny predicted until ${formatTimeAT(endTime)}`
+    }
+    if (isPartialSun) {
+      return 'Partial sun — part of the patio is sunny'
     }
     if (venue.current_status === 'shade' && venue.minutes_until_sun !== null) {
       const nextSunTime = new Date(selectedTime.getTime() + (venue.minutes_until_sun ?? 0) * 60000)
@@ -228,10 +232,10 @@ export default function VenueDetailSheet({
 
           <p
             className={`text-sm mt-1 font-medium ${
-              isSunny ? 'text-amber-600' : 'text-gray-500'
+              isSunny || isPartialSun ? 'text-amber-600' : 'text-gray-500'
             }`}
           >
-            {isSunny ? '☀️' : '◾'} {sunStatusText}
+            {isSunny ? '☀️' : isPartialSun ? '◐' : '◾'} {sunStatusText}
           </p>
 
           {/* Meta info */}

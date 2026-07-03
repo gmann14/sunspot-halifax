@@ -9,6 +9,7 @@ export const CLUSTER_STATUS_COUNTS = {
 
 export const CLUSTER_STATUS_COLORS: Record<SunStatus, string> = {
   sun: '#F59E0B',
+  partial_sun: '#D97706',
   shade: '#6B7280',
   unknown: '#D1D5DB',
 }
@@ -39,6 +40,9 @@ export function venueToGeoJSON(venues: VenueWithForecast[]): GeoJSON.FeatureColl
 }
 
 function statusCountExpression(status: SunStatus): ExpressionSpecification {
+  if (status === 'sun') {
+    return ['case', ['in', ['get', 'status'], ['literal', ['sun', 'partial_sun']]], 1, 0]
+  }
   return ['case', ['==', ['get', 'status'], status], 1, 0]
 }
 

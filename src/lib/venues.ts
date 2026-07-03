@@ -1,5 +1,5 @@
 import { WALKING_METERS_PER_MINUTE, MAX_WALKING_DISPLAY_METERS, DAY_KEYS, HALIFAX_TIMEZONE } from './constants'
-import type { Venue, VenueHours, VenueWithForecast, VenueSunForecast } from '@/types'
+import type { SunStatus, Venue, VenueHours, VenueWithForecast, VenueSunForecast } from '@/types'
 
 /**
  * Calculate straight-line distance between two points in meters (Haversine)
@@ -88,6 +88,19 @@ export function isVenueOpen(venue: Venue, date: Date = new Date()): boolean {
 function parseTimeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number)
   return h * 60 + m
+}
+
+function statusRank(status: SunStatus | undefined): number {
+  switch (status) {
+    case 'sun':
+      return 0
+    case 'partial_sun':
+      return 1
+    case 'shade':
+      return 2
+    default:
+      return 3
+  }
 }
 
 /**
@@ -192,9 +205,11 @@ export function bestSunWindow(
 
 /**
  * Sort venues by "Best match" algorithm:
- * 1. Sunny venues: sort by continuous sun time remaining (descending)
- * 2. Shade venues: sort by time until next sun window (ascending)
- * 3. Tie-breaker: distance (if available) then alphabetical
+ * 1. Full-sun venues: sort by continuous sun time remaining (descending)
+ * 2. Partial-sun venues
+ * 3. Shade venues: sort by time until next sun window (ascending)
+ * 4. Unknown venues
+ * 5. Tie-breaker: distance (if available) then alphabetical
  */
 export function sortByBestMatch(
   venues: VenueWithForecast[],
@@ -203,19 +218,17 @@ export function sortByBestMatch(
   routeDistancesByVenueId: Record<string, number | undefined> = {}
 ): VenueWithForecast[] {
   return [...venues].sort((a, b) => {
-    const aIsSunny = a.current_status === 'sun'
-    const bIsSunny = b.current_status === 'sun'
+    const aRank = statusRank(a.current_status)
+    const bRank = statusRank(b.current_status)
 
-    // Sunny venues first
-    if (aIsSunny && !bIsSunny) return -1
-    if (!aIsSunny && bIsSunny) return 1
+    if (aRank !== bRank) return aRank - bRank
 
-    if (aIsSunny && bIsSunny) {
+    if (aRank === 0) {
       // Both sunny: sort by continuous sun remaining (desc)
       const aSun = a.continuous_sun_minutes ?? 0
       const bSun = b.continuous_sun_minutes ?? 0
       if (aSun !== bSun) return bSun - aSun
-    } else {
+    } else if (aRank === 2) {
       // Both shade: sort by time until next sun (asc)
       const aNext = a.minutes_until_sun
       const bNext = b.minutes_until_sun

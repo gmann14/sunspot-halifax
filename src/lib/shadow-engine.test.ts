@@ -9,11 +9,14 @@ import {
   bearingDeg,
   prepareVenueContext,
   classifySlot,
+  classifyPatioSlot,
+  samplePatioPoints,
   type BuildingFootprint,
 } from './shadow-engine'
 import { decodeDayForecasts, type ForecastMonth } from './forecast-data'
 import { generateDaySlots, getSunPosition } from './suncalc-helpers'
 import { loadCanopyFootprints } from '../../scripts/canopy-data'
+import { PATIO_MAX_SAMPLE_POINTS } from './constants'
 
 // --- Synthetic geometry helpers -------------------------------------------
 
@@ -42,6 +45,26 @@ function building(id: string, height: number | null, ring: [number, number][]): 
 
 function tree(id: string, height: number, ring: [number, number][]): BuildingFootprint {
   return { id, height_m: height, footprint: ring, kind: 'tree' }
+}
+
+function rectangleAround(
+  lat: number,
+  lng: number,
+  widthM: number,
+  heightM: number
+): GeoJSON.Polygon {
+  const dLat = heightM / 2 / M_PER_DEG_LAT
+  const dLng = widthM / 2 / (111320 * Math.cos((lat * Math.PI) / 180))
+  return {
+    type: 'Polygon',
+    coordinates: [[
+      [lng - dLng, lat - dLat],
+      [lng + dLng, lat - dLat],
+      [lng + dLng, lat + dLat],
+      [lng - dLng, lat + dLat],
+      [lng - dLng, lat - dLat],
+    ]],
+  }
 }
 
 // Halifax solar noon is ~16:15 UTC
@@ -230,13 +253,107 @@ describe('tree canopy obstructions', () => {
   })
 })
 
+describe('verified patio polygon sampling', () => {
+  it('samples a closed patio polygon deterministically and caps large grids', () => {
+    // Why: precomputed forecasts are committed data; sample ordering and count
+    // must be reproducible so regeneration does not churn for non-behavioral reasons.
+    const polygon = rectangleAround(VENUE.lat, VENUE.lng, 30, 20)
+    const points = samplePatioPoints(polygon, 2, PATIO_MAX_SAMPLE_POINTS)
+    const again = samplePatioPoints(polygon, 2, PATIO_MAX_SAMPLE_POINTS)
+    const ring = polygon.coordinates[0] as [number, number][]
+
+    expect(points).toEqual(again)
+    expect(points.length).toBe(PATIO_MAX_SAMPLE_POINTS)
+    for (const [lng, lat] of points) {
+      expect(pointInRing(lng, lat, ring)).toBe(true)
+    }
+  })
+
+  it('falls back to an interior point when spacing would miss a tiny patio', () => {
+    // Why: a verified but very small patio boundary must not decode to unknown
+    // just because its bbox is smaller than the grid spacing.
+    const tiny = rectangleAround(VENUE.lat, VENUE.lng, 1, 1)
+    const points = samplePatioPoints(tiny, 4, PATIO_MAX_SAMPLE_POINTS)
+
+    expect(points.length).toBeGreaterThan(0)
+    expect(pointInRing(points[0][0], points[0][1], tiny.coordinates[0] as [number, number][])).toBe(true)
+  })
+})
+
+describe('classifyPatioSlot', () => {
+  it('returns sun when all known patio samples are sunny', () => {
+    // Why: polygon-enabled venues must preserve the existing clear-sky result
+    // when every sampled part of the patio agrees with full sun.
+    const points: [number, number][] = [
+      [VENUE.lng, VENUE.lat],
+      [VENUE.lng + 8 / M_PER_DEG_LNG, VENUE.lat],
+    ]
+    const contexts = points.map(([lng, lat]) => prepareVenueContext(lat, lng, []))
+
+    expect(classifyPatioSlot(points, SUMMER_NOON, contexts)).toBe('sun')
+  })
+
+  it('returns shade when all known patio samples are shaded', () => {
+    // Why: the roll-up should still produce a confident shade result when a
+    // real obstruction covers the whole verified patio area.
+    const points: [number, number][] = [
+      [VENUE.lng - 4 / M_PER_DEG_LNG, VENUE.lat],
+      [VENUE.lng + 4 / M_PER_DEG_LNG, VENUE.lat],
+    ]
+    const obstructions = [building('wide-south-tower', 50, squareAt(100, 0, 60))]
+    const contexts = points.map(([lng, lat]) => prepareVenueContext(lat, lng, obstructions))
+
+    expect(classifyPatioSlot(points, WINTER_NOON, contexts)).toBe('shade')
+  })
+
+  it('returns partial_sun when samples disagree inside the tolerance band', () => {
+    // Why: this is the new user-facing state; mixed point results must survive
+    // roll-up instead of collapsing to whichever single point was chosen first.
+    const points: [number, number][] = [
+      [VENUE.lng, VENUE.lat],
+      [VENUE.lng + 80 / M_PER_DEG_LNG, VENUE.lat],
+    ]
+    const obstructions = [building('south-tower', 50, squareAt(100, 0, 20))]
+    const contexts = points.map(([lng, lat]) => prepareVenueContext(lat, lng, obstructions))
+
+    expect(classifySlot(points[0][1], points[0][0], WINTER_NOON, contexts[0])).toBe('shade')
+    expect(classifySlot(points[1][1], points[1][0], WINTER_NOON, contexts[1])).toBe('sun')
+    expect(classifyPatioSlot(points, WINTER_NOON, contexts)).toBe('partial_sun')
+  })
+
+  it('returns unknown when every patio sample has low height coverage', () => {
+    // Why: polygon sampling must not turn a low-coverage area into false
+    // certainty merely because several unknown points were sampled.
+    const points: [number, number][] = [
+      [VENUE.lng, VENUE.lat],
+      [VENUE.lng + 8 / M_PER_DEG_LNG, VENUE.lat],
+    ]
+    const obstructions = [
+      building('heighted', 50, squareAt(100, 0, 20)),
+      building('missing-a', null, squareAt(100, 50, 20)),
+      building('missing-b', null, squareAt(100, -50, 20)),
+    ]
+    const contexts = points.map(([lng, lat]) => prepareVenueContext(lat, lng, obstructions))
+
+    expect(classifyPatioSlot(points, SUMMER_NOON, contexts)).toBe('unknown')
+  })
+})
+
 // --- Validation against the precomputed static data ------------------------
 
 describe('precomputed forecast data matches the engine', () => {
   const root = path.join(__dirname, '..', '..')
   const venuesJson = JSON.parse(
     readFileSync(path.join(root, 'src', 'data', 'venues.json'), 'utf-8')
-  ) as { venues: Array<{ slug: string; lat: number; lng: number; sun_query_point: { coordinates: [number, number] } }> }
+  ) as {
+    venues: Array<{
+      slug: string
+      lat: number
+      lng: number
+      sun_query_point: { coordinates: [number, number] }
+      patio_polygon?: GeoJSON.Polygon | null
+    }>
+  }
   const buildingsJson = JSON.parse(
     readFileSync(path.join(root, 'data', 'buildings.json'), 'utf-8')
   ) as { buildings: BuildingFootprint[] }
@@ -246,7 +363,7 @@ describe('precomputed forecast data matches the engine', () => {
     readFileSync(path.join(root, 'src', 'data', 'forecasts', '2026-07.json'), 'utf-8')
   ) as ForecastMonth
 
-  const STATUS_CHAR: Record<string, string> = { sun: 's', shade: 'h', unknown: 'u' }
+  const STATUS_CHAR: Record<string, string> = { sun: 's', partial_sun: 'p', shade: 'h', unknown: 'u' }
   const sampleSlugs = ['the-bicycle-thief', 'your-fathers-moustache', 'henry-house']
   const sampleDays = ['2026-07-11', '2026-07-21']
 
@@ -279,13 +396,21 @@ describe('precomputed forecast data matches the engine', () => {
       expect(venue).toBeDefined()
       const pLng = venue!.sun_query_point.coordinates[0]
       const pLat = venue!.sun_query_point.coordinates[1]
-      const ctx = prepareVenueContext(pLat, pLng, obstructions)
+      const points = venue!.patio_polygon ? samplePatioPoints(venue!.patio_polygon) : null
+      const contexts = points
+        ? points.map(([lng, lat]) => prepareVenueContext(lat, lng, obstructions))
+        : null
+      const ctx = contexts ? null : prepareVenueContext(pLat, pLng, obstructions)
 
       for (const dayKey of sampleDays) {
         const day = month.days[dayKey]
         const slots = generateDaySlots(new Date(`${dayKey}T16:00:00Z`))
         const recomputed = slots
-          .map((slot) => STATUS_CHAR[classifySlot(pLat, pLng, slot, ctx)])
+          .map((slot) =>
+            points && contexts
+              ? STATUS_CHAR[classifyPatioSlot(points, slot, contexts)]
+              : STATUS_CHAR[classifySlot(pLat, pLng, slot, ctx!)]
+          )
           .join('')
         expect(recomputed).toBe(day.venues[slug])
       }
@@ -301,7 +426,7 @@ describe('precomputed forecast data matches the engine', () => {
         const s = day.venues[slug]
         expect(s, `${slug} missing on ${dayKey}`).toBeDefined()
         expect(s.length).toBe(day.count)
-        expect(/^[shu]+$/.test(s)).toBe(true)
+        expect(/^[sphu]+$/.test(s)).toBe(true)
       }
     }
   })
@@ -314,8 +439,8 @@ describe('decodeDayForecasts', () => {
     days: {
       '2026-06-11': {
         start: Date.UTC(2026, 5, 11, 8, 45),
-        count: 3,
-        venues: { 'test-venue': 'shu' },
+        count: 4,
+        venues: { 'test-venue': 'sphu' },
       },
     },
   }
@@ -323,8 +448,8 @@ describe('decodeDayForecasts', () => {
   it('decodes status chars into forecast rows on a 15-minute grid', () => {
     const map = decodeDayForecasts(month, '2026-06-11', { 'test-venue': 'verified' })
     const rows = map.get('test-venue')!
-    expect(rows).toHaveLength(3)
-    expect(rows.map((r) => r.status)).toEqual(['sun', 'shade', 'unknown'])
+    expect(rows).toHaveLength(4)
+    expect(rows.map((r) => r.status)).toEqual(['sun', 'partial_sun', 'shade', 'unknown'])
     expect(rows[0].slot_starts_at).toBe('2026-06-11T08:45:00.000Z')
     expect(rows[1].slot_starts_at).toBe('2026-06-11T09:00:00.000Z')
     expect(rows[0].confidence).toBe('verified')

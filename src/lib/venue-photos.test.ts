@@ -44,3 +44,24 @@ describe('venue photo data', () => {
     expect(bySlug['tim-hortons-barrington'].photos).toBeNull()
   })
 })
+
+describe('verified patio polygon data', () => {
+  it('keeps every verified polygon closed, sourced, and attached only to verified venues', () => {
+    // Why: multi-point sampling implies precise patio boundaries; malformed or
+    // unsourced polygons would either crash precompute or overstate confidence.
+    for (const venue of venues) {
+      if (!venue.patio_polygon) {
+        expect(venue.data_sources?.patio_polygon_manual, venue.slug).not.toBe(true)
+        continue
+      }
+
+      expect(venue.patio_confidence, venue.slug).toBe('verified')
+      expect(venue.data_sources?.patio_polygon_manual, venue.slug).toBe(true)
+      expect(venue.patio_polygon.type, venue.slug).toBe('Polygon')
+
+      const ring = venue.patio_polygon.coordinates[0]
+      expect(ring.length, venue.slug).toBeGreaterThanOrEqual(4)
+      expect(ring[0], venue.slug).toEqual(ring[ring.length - 1])
+    }
+  })
+})

@@ -68,3 +68,34 @@ describe('VenueCard walking time', () => {
     expect(html).toContain('5 min walk')
   })
 })
+
+describe('VenueCard partial sun status', () => {
+  it('renders partial sun as a distinct browsable status', () => {
+    // Why: the list is the primary workflow, so users need to distinguish
+    // partial sun from full sun and shade before opening a detail sheet.
+    const html = renderToStaticMarkup(
+      <VenueCard
+        venue={{
+          ...makeVenue(),
+          current_status: 'partial_sun',
+          continuous_sun_minutes: 0,
+          forecasts: [
+            {
+              id: 'test-patio-1',
+              venue_id: 'test-patio',
+              slot_starts_at: '2026-07-01T16:00:00.000Z',
+              computed_at: '2026-07-01T00:00:00.000Z',
+              status: 'partial_sun',
+              confidence: 'verified',
+            },
+          ],
+        }}
+        onClick={() => {}}
+        selectedTime={selectedTime}
+      />
+    )
+
+    expect(html).toContain('Partial sun · part of the patio')
+    expect(html).toContain('forecast-bar-partial-sun')
+  })
+})

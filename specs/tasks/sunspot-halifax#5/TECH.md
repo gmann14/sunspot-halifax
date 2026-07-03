@@ -210,3 +210,17 @@ In `scripts/precompute-forecasts.ts`:
   only the three-way full/partial/shade distinction ships here.
 - Applying multi-point sampling to estimated venues (would imply false
   precision).
+
+## Implementation closeout — 2026-07-02
+- `sun` remains the full-sun state and `partial_sun` is encoded as `p` in the
+  compact forecast strings.
+- The 4 verified venues now have `patio_polygon` rings in `src/data/venues.json`
+  with `data_sources.patio_polygon_manual=true`; there are no verified venues
+  left without a boundary.
+- Forecasts were regenerated for the existing 13-month window
+  (`2026-07` through `2027-07`) and include 21,477 partial-sun slots.
+- Verification evidence: `npm run validate-forecasts`, `npm test`,
+  `npx tsc --noEmit`, and `npm run build` passed locally.
+- Residual risk: hand-digitized patio polygons are conservative first-pass
+  boundaries; future on-site or higher-resolution review can refine them without
+  changing the forecast format.

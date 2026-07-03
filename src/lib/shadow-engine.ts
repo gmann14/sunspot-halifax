@@ -27,7 +27,14 @@
 
 import { getSunPosition, projectPoint } from './suncalc-helpers'
 import { haversineDistance } from './venues'
-import { BUILDING_QUERY_RADIUS_M, MIN_HEIGHT_COVERAGE } from './constants'
+import {
+  BUILDING_QUERY_RADIUS_M,
+  FULL_SUN_MIN_FRACTION,
+  MIN_HEIGHT_COVERAGE,
+  PATIO_MAX_SAMPLE_POINTS,
+  PATIO_SAMPLE_SPACING_M,
+  SHADE_MAX_FRACTION,
+} from './constants'
 import type { SunStatus } from '@/types'
 
 export interface BuildingFootprint {
@@ -64,6 +71,8 @@ export interface VenueObstructionContext {
   /** Potential blockers: height known, >5 m from the patio point */
   obstructions: Obstruction[]
 }
+
+type LngLat = [number, number]
 
 // --- Planar geometry in degree space (matches PostGIS GEOMETRY ops on SRID 4326) ---
 
@@ -205,6 +214,97 @@ export function bearingDeg(lat1: number, lng1: number, lat2: number, lng2: numbe
   return ((θ * 180) / Math.PI + 360) % 360
 }
 
+function polygonRing(polygon: GeoJSON.Polygon): LngLat[] {
+  return (polygon.coordinates[0] ?? []) as LngLat[]
+}
+
+function polygonCentroid(ring: LngLat[]): LngLat | null {
+  if (ring.length < 4) return null
+
+  let twiceArea = 0
+  let cx = 0
+  let cy = 0
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [x0, y0] = ring[i]
+    const [x1, y1] = ring[i + 1]
+    const cross = x0 * y1 - x1 * y0
+    twiceArea += cross
+    cx += (x0 + x1) * cross
+    cy += (y0 + y1) * cross
+  }
+
+  if (Math.abs(twiceArea) < Number.EPSILON) return null
+  return [cx / (3 * twiceArea), cy / (3 * twiceArea)]
+}
+
+function subsampleEvenly<T>(items: T[], maxItems: number): T[] {
+  if (items.length <= maxItems) return items
+  if (maxItems <= 1) return [items[0]]
+
+  const out: T[] = []
+  const last = items.length - 1
+  for (let i = 0; i < maxItems; i++) {
+    out.push(items[Math.round((i * last) / (maxItems - 1))])
+  }
+  return out
+}
+
+/**
+ * Deterministically sample points inside a verified patio polygon.
+ *
+ * The forecast engine works in [lng, lat] point space, so returned samples use
+ * the same order as GeoJSON coordinates. A centroid fallback keeps tiny patios
+ * from silently yielding zero samples when their bbox is smaller than spacing.
+ */
+export function samplePatioPoints(
+  polygon: GeoJSON.Polygon,
+  spacingM: number = PATIO_SAMPLE_SPACING_M,
+  maxPoints: number = PATIO_MAX_SAMPLE_POINTS
+): LngLat[] {
+  const ring = polygonRing(polygon)
+  if (ring.length === 0) return []
+
+  let minLng = Infinity
+  let maxLng = -Infinity
+  let minLat = Infinity
+  let maxLat = -Infinity
+  for (const [lng, lat] of ring) {
+    minLng = Math.min(minLng, lng)
+    maxLng = Math.max(maxLng, lng)
+    minLat = Math.min(minLat, lat)
+    maxLat = Math.max(maxLat, lat)
+  }
+
+  const midLat = (minLat + maxLat) / 2
+  const latStep = spacingM / 111320
+  const lngStep = spacingM / (111320 * Math.max(0.01, Math.cos((midLat * Math.PI) / 180)))
+  const points: LngLat[] = []
+
+  for (let lat = minLat; lat <= maxLat + latStep / 2; lat += latStep) {
+    for (let lng = minLng; lng <= maxLng + lngStep / 2; lng += lngStep) {
+      if (pointInRing(lng, lat, ring)) {
+        points.push([lng, lat])
+      }
+    }
+  }
+
+  const centroid = polygonCentroid(ring)
+  if (centroid && pointInRing(centroid[0], centroid[1], ring)) {
+    points.unshift(centroid)
+  } else if (points.length === 0) {
+    points.push(centroid ?? ring[0])
+  }
+
+  const unique = points.filter((point, index) => {
+    const key = `${point[0].toFixed(10)},${point[1].toFixed(10)}`
+    return points.findIndex((candidate) =>
+      `${candidate[0].toFixed(10)},${candidate[1].toFixed(10)}` === key
+    ) === index
+  })
+
+  return subsampleEvenly(unique, maxPoints)
+}
+
 function bearingInWindow(bearing: number, ob: Obstruction): boolean {
   if (ob.fullCircle) return true
   if (ob.bearingMin <= ob.bearingMax) {
@@ -327,4 +427,37 @@ export function classifySlot(
   }
 
   return 'sun'
+}
+
+/**
+ * Roll multiple patio sample points up to one venue-level clear-sky status.
+ * Unknown sample points are excluded from the fraction; if every sample is
+ * unknown, the venue remains unknown instead of overstating precision.
+ */
+export function classifyPatioSlot(
+  points: LngLat[],
+  slot: Date,
+  contexts: VenueObstructionContext[],
+  radiusM: number = BUILDING_QUERY_RADIUS_M
+): SunStatus {
+  let sunPoints = 0
+  let knownPoints = 0
+
+  for (let i = 0; i < points.length; i++) {
+    const point = points[i]
+    const ctx = contexts[i]
+    if (!point || !ctx) continue
+
+    const status = classifySlot(point[1], point[0], slot, ctx, radiusM)
+    if (status === 'unknown') continue
+    knownPoints++
+    if (status === 'sun') sunPoints++
+  }
+
+  if (knownPoints === 0) return 'unknown'
+
+  const sunnyFraction = sunPoints / knownPoints
+  if (sunnyFraction >= FULL_SUN_MIN_FRACTION) return 'sun'
+  if (sunnyFraction <= SHADE_MAX_FRACTION) return 'shade'
+  return 'partial_sun'
 }

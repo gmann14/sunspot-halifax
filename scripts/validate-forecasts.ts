@@ -19,21 +19,36 @@ import { generateDaySlots, getSunPosition, projectPoint } from '../src/lib/sunca
 import {
   prepareVenueContext,
   classifySlot,
+  classifyPatioSlot,
   pointInRing,
   distanceToFootprintM,
+  samplePatioPoints,
   type BuildingFootprint,
+  type VenueObstructionContext,
 } from '../src/lib/shadow-engine'
-import { BUILDING_QUERY_RADIUS_M, MIN_HEIGHT_COVERAGE } from '../src/lib/constants'
+import {
+  BUILDING_QUERY_RADIUS_M,
+  FULL_SUN_MIN_FRACTION,
+  MIN_HEIGHT_COVERAGE,
+  SHADE_MAX_FRACTION,
+} from '../src/lib/constants'
 import { loadCanopyFootprints } from './canopy-data'
+import type { SunStatus } from '../src/types'
 
 const ROOT = path.join(__dirname, '..')
-const STATUS_CHAR: Record<string, string> = { sun: 's', shade: 'h', unknown: 'u' }
+const STATUS_CHAR: Record<SunStatus, string> = {
+  sun: 's',
+  partial_sun: 'p',
+  shade: 'h',
+  unknown: 'u',
+}
 
 interface VenueRow {
   slug: string
   lat: number
   lng: number
   sun_query_point: { coordinates: [number, number] }
+  patio_polygon?: GeoJSON.Polygon | null
 }
 
 interface ForecastDay {
@@ -88,6 +103,95 @@ function classifyByRaySampling(
   return 's'
 }
 
+function rollUpSampledStatuses(statuses: string[]): string {
+  let knownPoints = 0
+  let sunPoints = 0
+
+  for (const status of statuses) {
+    if (status === 'u') continue
+    knownPoints++
+    if (status === 's') sunPoints++
+  }
+
+  if (knownPoints === 0) return 'u'
+  const sunnyFraction = sunPoints / knownPoints
+  if (sunnyFraction >= FULL_SUN_MIN_FRACTION) return 's'
+  if (sunnyFraction <= SHADE_MAX_FRACTION) return 'h'
+  return 'p'
+}
+
+interface SinglePointContext {
+  kind: 'point'
+  pLat: number
+  pLng: number
+  ctx: VenueObstructionContext
+  nearby: { b: BuildingFootprint; distance: number }[]
+  lowCoverage: boolean
+}
+
+interface PolygonContext {
+  kind: 'polygon'
+  points: [number, number][]
+  contexts: VenueObstructionContext[]
+  nearbyByPoint: {
+    pLat: number
+    pLng: number
+    nearby: { b: BuildingFootprint; distance: number }[]
+    lowCoverage: boolean
+  }[]
+}
+
+type ValidationContext = SinglePointContext | PolygonContext
+
+function nearbyForPoint(
+  pLat: number,
+  pLng: number,
+  obstructions: BuildingFootprint[]
+): {
+  nearby: { b: BuildingFootprint; distance: number }[]
+  lowCoverage: boolean
+} {
+  const nearby = obstructions
+    .map((b) => ({ b, distance: distanceToFootprintM(pLat, pLng, b.footprint) }))
+    .filter(({ distance }) => distance <= BUILDING_QUERY_RADIUS_M)
+  const nearbyBuildings = nearby.filter(({ b }) => (b.kind ?? 'building') === 'building')
+  const withHeight = nearbyBuildings.filter(({ b }) => b.height_m != null).length
+  const lowCoverage =
+    nearbyBuildings.length > 0 && withHeight / nearbyBuildings.length < MIN_HEIGHT_COVERAGE
+
+  return { nearby, lowCoverage }
+}
+
+function buildValidationContext(
+  venue: VenueRow,
+  obstructions: BuildingFootprint[]
+): ValidationContext {
+  const pLng = venue.sun_query_point?.coordinates?.[0] ?? venue.lng
+  const pLat = venue.sun_query_point?.coordinates?.[1] ?? venue.lat
+
+  if (venue.patio_polygon) {
+    const points = samplePatioPoints(venue.patio_polygon)
+    return {
+      kind: 'polygon',
+      points,
+      contexts: points.map(([lng, lat]) => prepareVenueContext(lat, lng, obstructions)),
+      nearbyByPoint: points.map(([lng, lat]) => ({
+        pLat: lat,
+        pLng: lng,
+        ...nearbyForPoint(lat, lng, obstructions),
+      })),
+    }
+  }
+
+  return {
+    kind: 'point',
+    pLat,
+    pLng,
+    ctx: prepareVenueContext(pLat, pLng, obstructions),
+    ...nearbyForPoint(pLat, pLng, obstructions),
+  }
+}
+
 function parseArgs() {
   const argv = process.argv.slice(2)
   const get = (flag: string) => {
@@ -123,9 +227,14 @@ async function main() {
       `(buildings: ${buildings.length}, canopy: ${canopy.length})`
   )
 
-  // Spread sample venues across the list
+  // Spread sample venues across the list and always include polygon venues so
+  // the default validation command exercises both forecast code paths.
   const step = Math.max(1, Math.floor(venues.length / venueCount))
-  const sampleVenues = venues.filter((_, i) => i % step === 0).slice(0, venueCount)
+  const spreadVenues = venues.filter((_, i) => i % step === 0).slice(0, venueCount)
+  const polygonVenues = venues.filter((venue) => venue.patio_polygon)
+  const sampleVenues = Array.from(
+    new Map([...spreadVenues, ...polygonVenues].map((venue) => [venue.slug, venue])).values()
+  )
 
   let slotsChecked = 0
   let consistencyMismatches = 0
@@ -133,18 +242,7 @@ async function main() {
   const mismatchDetails: string[] = []
 
   for (const venue of sampleVenues) {
-    const pLng = venue.sun_query_point?.coordinates?.[0] ?? venue.lng
-    const pLat = venue.sun_query_point?.coordinates?.[1] ?? venue.lat
-    const ctx = prepareVenueContext(pLat, pLng, obstructions)
-
-    // Pre-filter buildings for the sampling cross-check (independent distance pass)
-    const nearby = obstructions
-      .map((b) => ({ b, distance: distanceToFootprintM(pLat, pLng, b.footprint) }))
-      .filter(({ distance }) => distance <= BUILDING_QUERY_RADIUS_M)
-    const nearbyBuildings = nearby.filter(({ b }) => (b.kind ?? 'building') === 'building')
-    const withHeight = nearbyBuildings.filter(({ b }) => b.height_m != null).length
-    const lowCoverage =
-      nearbyBuildings.length > 0 && withHeight / nearbyBuildings.length < MIN_HEIGHT_COVERAGE
+    const context = buildValidationContext(venue, obstructions)
 
     for (const dayKey of days) {
       const monthKey = dayKey.slice(0, 7)
@@ -170,14 +268,22 @@ async function main() {
 
       for (let i = 0; i < slots.length; i++) {
         slotsChecked++
-        const engine = STATUS_CHAR[classifySlot(pLat, pLng, slots[i], ctx)]
+        const engine = context.kind === 'polygon'
+          ? STATUS_CHAR[classifyPatioSlot(context.points, slots[i], context.contexts)]
+          : STATUS_CHAR[classifySlot(context.pLat, context.pLng, slots[i], context.ctx)]
         if (engine !== stored[i]) {
           consistencyMismatches++
           mismatchDetails.push(
             `CONSISTENCY ${venue.slug} ${slots[i].toISOString()}: stored=${stored[i]} engine=${engine}`
           )
         }
-        const sampled = classifyByRaySampling(pLat, pLng, slots[i], nearby, lowCoverage)
+        const sampled = context.kind === 'polygon'
+          ? rollUpSampledStatuses(
+              context.nearbyByPoint.map((point) =>
+                classifyByRaySampling(point.pLat, point.pLng, slots[i], point.nearby, point.lowCoverage)
+              )
+            )
+          : classifyByRaySampling(context.pLat, context.pLng, slots[i], context.nearby, context.lowCoverage)
         if (sampled !== engine) {
           crossCheckMismatches++
           mismatchDetails.push(
@@ -186,7 +292,10 @@ async function main() {
         }
       }
     }
-    console.log(`  ${venue.slug}: ok (${ctx.obstructions.length} potential blockers)`)
+    const obstructionCount = context.kind === 'polygon'
+      ? context.contexts.reduce((sum, ctx) => sum + ctx.obstructions.length, 0)
+      : context.ctx.obstructions.length
+    console.log(`  ${venue.slug}: ok (${obstructionCount} potential blockers)`)
   }
 
   console.log(`\nChecked ${slotsChecked} venue-slots across ${sampleVenues.length} venues / ${days.length} days`)

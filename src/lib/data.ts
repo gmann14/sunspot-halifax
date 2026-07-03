@@ -107,5 +107,5 @@ export async function getVenueBySlug(
  */
 export async function getSunnyNowVenues(): Promise<VenueWithForecast[]> {
   const venues = await getVenuesWithForecasts()
-  return venues.filter((v) => v.current_status === 'sun')
+  return venues.filter((v) => v.current_status === 'sun' || v.current_status === 'partial_sun')
 }

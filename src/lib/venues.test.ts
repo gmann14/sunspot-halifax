@@ -84,7 +84,7 @@ describe('formatPriceLevel', () => {
 function makeForecast(
   venueId: string,
   slotStr: string,
-  status: 'sun' | 'shade' | 'unknown'
+  status: VenueSunForecast['status']
 ): VenueSunForecast {
   return {
     id: `${venueId}-${slotStr}`,
@@ -114,6 +114,17 @@ describe('continuousSunMinutes', () => {
       makeForecast('v1', '2026-06-21T14:00:00.000Z', 'shade'),
     ]
     expect(continuousSunMinutes(forecasts, base)).toBe(0)
+  })
+
+  it('does not count partial sun as a full-sun window', () => {
+    // Why: partial sun is useful for filtering, but "sun left" promises a
+    // fully sunny patio window and should stay strict.
+    const base = new Date('2026-06-21T14:00:00Z')
+    const forecasts = [
+      makeForecast('v1', '2026-06-21T14:00:00.000Z', 'partial_sun'),
+      makeForecast('v1', '2026-06-21T14:15:00.000Z', 'sun'),
+    ]
+    expect(continuousSunMinutes(forecasts, base)).toBe(15)
   })
 })
 
@@ -201,6 +212,24 @@ describe('sortByBestMatch', () => {
     const sorted = sortByBestMatch(venues)
     expect(sorted[0].name).toBe('Sunny Cafe')
     expect(sorted[1].name).toBe('Shady Bar')
+  })
+
+  it('orders full sun above partial sun above shade and unknown', () => {
+    // Why: Best Match should keep patios with some real sun visible ahead of
+    // shade, without ranking them above fully sunny patios.
+    const venues = [
+      makeVenue({ name: 'Unknown Bar', current_status: 'unknown' }),
+      makeVenue({ name: 'Shady Bar', current_status: 'shade', minutes_until_sun: 15 }),
+      makeVenue({ name: 'Partial Patio', current_status: 'partial_sun' }),
+      makeVenue({ name: 'Sunny Cafe', current_status: 'sun', continuous_sun_minutes: 15 }),
+    ]
+    const sorted = sortByBestMatch(venues)
+    expect(sorted.map((v) => v.name)).toEqual([
+      'Sunny Cafe',
+      'Partial Patio',
+      'Shady Bar',
+      'Unknown Bar',
+    ])
   })
 
   it('sorts sunny venues by remaining sun time descending', () => {

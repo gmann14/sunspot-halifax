@@ -28,6 +28,7 @@ export default function VenueCard({
 }: VenueCardProps) {
   const isOpen = isVenueOpen(venue, selectedTime)
   const isSunny = venue.current_status === 'sun'
+  const isPartialSun = venue.current_status === 'partial_sun'
   const isShade = venue.current_status === 'shade'
 
   const sunStatusText = (() => {
@@ -39,6 +40,7 @@ export default function VenueCard({
         : `${mins}m`
       return `Sunny · ${timeStr} left`
     }
+    if (isPartialSun) return 'Partial sun · part of the patio'
     if (isShade && venue.minutes_until_sun !== null) {
       const nextSunTime = new Date(selectedTime.getTime() + (venue.minutes_until_sun ?? 0) * 60000)
       return `Shade · Sun at ${formatTimeAT(nextSunTime)}`
@@ -62,7 +64,13 @@ export default function VenueCard({
           <div className="flex items-center gap-2">
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
-                isSunny ? 'bg-amber-500' : isShade ? 'bg-gray-400' : 'bg-gray-300'
+                isSunny
+                  ? 'bg-amber-500'
+                  : isPartialSun
+                    ? 'bg-gradient-to-r from-amber-500 from-50% to-gray-300 to-50%'
+                    : isShade
+                      ? 'bg-gray-400'
+                      : 'bg-gray-300'
               }`}
               aria-hidden="true"
             />

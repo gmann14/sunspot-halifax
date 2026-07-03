@@ -206,7 +206,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
 
     // Sunny Now
     if (filters.sunnyNow) {
-      result = result.filter((v) => v.current_status === 'sun')
+      result = result.filter((v) => v.current_status === 'sun' || v.current_status === 'partial_sun')
     }
 
     // Hide Closed
@@ -236,7 +236,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
   const allInShade = useMemo(
     () =>
       venuesAtTime.length > 0 &&
-      venuesAtTime.every((v) => v.current_status !== 'sun') &&
+      venuesAtTime.every((v) => v.current_status !== 'sun' && v.current_status !== 'partial_sun') &&
       !sunIsDown,
     [venuesAtTime, sunIsDown]
   )

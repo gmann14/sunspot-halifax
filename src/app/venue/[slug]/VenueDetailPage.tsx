@@ -56,6 +56,7 @@ export default function VenueDetailPage({ venue: initialVenue }: VenueDetailPage
 
   const isOpen = isVenueOpen(venue, now)
   const isSunny = venue.current_status === 'sun'
+  const isPartialSun = venue.current_status === 'partial_sun'
   const offSeason = !isPatioSeason(now)
   const [reportOpen, setReportOpen] = useState(false)
   const { isFavorite, toggleFavorite } = useFavorites()
@@ -71,6 +72,7 @@ export default function VenueDetailPage({ venue: initialVenue }: VenueDetailPage
       const endTime = new Date(now.getTime() + venue.continuous_sun_minutes * 60000)
       return `Sunny predicted until ${formatTimeAT(endTime)}`
     }
+    if (isPartialSun) return 'Partial sun — part of the patio is sunny'
     if (venue.current_status === 'shade' && venue.minutes_until_sun !== null) {
       const nextSunTime = new Date(now.getTime() + (venue.minutes_until_sun ?? 0) * 60000)
       return `Sun predicted at ${formatTimeAT(nextSunTime)}`
@@ -177,11 +179,11 @@ export default function VenueDetailPage({ venue: initialVenue }: VenueDetailPage
           {/* Sun status card */}
           <div
             className={`mt-3 p-3 rounded-lg ${
-              isSunny ? 'bg-amber-50 text-amber-800' : 'bg-gray-50 text-gray-600'
+              isSunny || isPartialSun ? 'bg-amber-50 text-amber-800' : 'bg-gray-50 text-gray-600'
             }`}
           >
             <p className="font-medium">
-              {isSunny ? '☀️' : '◾'} {sunStatusText}
+              {isSunny ? '☀️' : isPartialSun ? '◐' : '◾'} {sunStatusText}
             </p>
             {bestSunText && (
               <p className="text-sm mt-1 opacity-75">{bestSunText}</p>

@@ -41,22 +41,27 @@ describe('map cluster helpers', () => {
   it('keeps venue status on each GeoJSON feature so clusters can be recomputed when the time slider changes', () => {
     const geojson = venueToGeoJSON([
       makeVenue('sunny', 'sun'),
+      makeVenue('mixed', 'partial_sun'),
       makeVenue('shady', 'shade'),
       makeVenue('pending'),
     ])
 
     expect(geojson.features.map((feature) => feature.properties.status)).toEqual([
       'sun',
+      'partial_sun',
       'shade',
       'unknown',
     ])
   })
 
-  it('builds Mapbox clusterProperties that count each sun status independently', () => {
+  it('builds Mapbox clusterProperties that count partial sun with sun for cluster dominance', () => {
+    // Why: clusters should stay optimistic when any member has usable sun, and
+    // the source-level expression is the fallback path when WebGL styling runs
+    // outside React.
     // Mapbox evaluates these expressions inside its GeoJSON source; this test
     // locks the contract so cluster paint can safely rely on the count fields.
     expect(clusterStatusProperties()).toEqual({
-      sun_count: ['+', ['case', ['==', ['get', 'status'], 'sun'], 1, 0]],
+      sun_count: ['+', ['case', ['in', ['get', 'status'], ['literal', ['sun', 'partial_sun']]], 1, 0]],
       shade_count: ['+', ['case', ['==', ['get', 'status'], 'shade'], 1, 0]],
       unknown_count: ['+', ['case', ['==', ['get', 'status'], 'unknown'], 1, 0]],
     })

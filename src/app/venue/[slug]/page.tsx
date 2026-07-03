@@ -20,6 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const statusText =
     venue.current_status === 'sun'
       ? 'Currently sunny'
+      : venue.current_status === 'partial_sun'
+        ? 'Currently partly sunny'
       : venue.current_status === 'shade'
         ? 'Currently in shade'
         : 'Sun status unknown'

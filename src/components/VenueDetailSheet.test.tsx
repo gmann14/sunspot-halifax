@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { VenueWithForecast } from '@/types'
+import type { VenueSunForecast, VenueWithForecast } from '@/types'
 import VenueDetailSheet from './VenueDetailSheet'
 
 function makeVenue(id: string, name: string): VenueWithForecast {
@@ -36,8 +36,8 @@ function makeVenue(id: string, name: string): VenueWithForecast {
 function makeForecast(
   venueId: string,
   slot: string,
-  status: 'sun' | 'shade' | 'unknown'
-) {
+  status: VenueSunForecast['status']
+): VenueSunForecast {
   return {
     id: `${venueId}-${slot}`,
     venue_id: venueId,
@@ -155,5 +155,29 @@ describe('VenueDetailSheet future-day forecast copy', () => {
     expect(html).toContain('no more sun this day')
     expect(html).toContain('Sun Forecast Selected Day')
     expect(html).not.toContain('Sun Forecast Today')
+  })
+})
+
+describe('VenueDetailSheet partial sun status', () => {
+  it('explains that only part of the patio is sunny', () => {
+    // Why: the detail sheet is where users decide whether the patio meets their
+    // needs, so partial sun needs explanatory copy rather than just a color.
+    const html = renderToStaticMarkup(
+      <VenueDetailSheet
+        venue={{
+          ...first,
+          current_status: 'partial_sun',
+          continuous_sun_minutes: 0,
+          forecasts: [
+            makeForecast('first', '2026-07-01T16:00:00.000Z', 'partial_sun'),
+          ],
+        }}
+        onClose={() => {}}
+        selectedTime={selectedTime}
+      />
+    )
+
+    expect(html).toContain('Partial sun — part of the patio is sunny')
+    expect(html).toContain('forecast-bar-partial-sun')
   })
 })

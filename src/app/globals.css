@@ -2,6 +2,7 @@
 
 :root {
   --color-sun: #F59E0B;
+  --color-partial-sun: #D97706;
   --color-shade: #6B7280;
   --color-unknown: #9CA3AF;
   --color-sun-bg: #FEF3C7;
@@ -55,6 +56,9 @@ body {
 /* Forecast bar */
 .forecast-bar-sun {
   background-color: var(--color-sun);
+}
+.forecast-bar-partial-sun {
+  background: linear-gradient(90deg, var(--color-sun) 0 50%, var(--color-shade-bg) 50% 100%);
 }
 .forecast-bar-shade {
   background-color: var(--color-shade-bg);

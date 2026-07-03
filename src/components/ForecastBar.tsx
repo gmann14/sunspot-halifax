@@ -42,6 +42,8 @@ export default function ForecastBar({ forecasts, compact = false, day }: Forecas
               className={`${
                 f.status === 'sun'
                   ? 'forecast-bar-sun'
+                  : f.status === 'partial_sun'
+                    ? 'forecast-bar-partial-sun'
                   : f.status === 'shade'
                     ? 'forecast-bar-shade'
                     : 'forecast-bar-unknown'

@@ -6,6 +6,7 @@ export interface Venue {
   lat: number
   lng: number
   sun_query_point: { type: 'Point'; coordinates: [number, number] }
+  patio_polygon?: GeoJSON.Polygon | null
   patio_confidence: 'verified' | 'estimated'
   google_place_id: string | null
   website: string | null
@@ -39,12 +40,12 @@ export interface VenueSunForecast {
   venue_id: string
   slot_starts_at: string
   computed_at: string
-  status: 'sun' | 'shade' | 'unknown'
+  status: SunStatus
   confidence: 'estimated' | 'verified'
 }
 
 export interface VenueWithForecast extends Venue {
-  current_status?: 'sun' | 'shade' | 'unknown'
+  current_status?: SunStatus
   current_confidence?: 'estimated' | 'verified'
   forecasts?: VenueSunForecast[]
   sun_until?: string | null
@@ -80,7 +81,7 @@ export interface Building {
   source_id: string | null
 }
 
-export type SunStatus = 'sun' | 'shade' | 'unknown'
+export type SunStatus = 'sun' | 'partial_sun' | 'shade' | 'unknown'
 
 export type VenueType = 'restaurant' | 'bar' | 'cafe' | 'brewery'
 

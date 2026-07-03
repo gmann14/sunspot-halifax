@@ -135,6 +135,7 @@ export default function Map({
             'match',
             ['get', 'status'],
             'sun', CLUSTER_STATUS_COLORS.sun,
+            'partial_sun', CLUSTER_STATUS_COLORS.partial_sun,
             'shade', CLUSTER_STATUS_COLORS.shade,
             CLUSTER_STATUS_COLORS.unknown,
           ],
