@@ -10,7 +10,7 @@
 A mobile-first web app that helps people find sunny patios in downtown Halifax. MVP focuses on clear-sky sun prediction for restaurants, bars, cafes, and breweries in the downtown/waterfront core. The product is list-first and SEO-friendly, with an optional interactive shadow map for supported browsers.
 
 The system has two distinct layers:
-- **Venue sun forecast (source of truth):** server-side predictions generated from sun position + building geometry
+- **Venue sun forecast (source of truth):** server-side predictions generated from sun position + building geometry + tree canopy where data exists
 - **Shadow map (progressive enhancement):** client-side visual overlay for exploration, not the authoritative source for filtering/SEO
 
 **Product name for MVP:** SunSpot Halifax
@@ -499,7 +499,7 @@ for each venue V:
 ```
 - **Query radius:** 500m. At the lowest useful sun altitude (~10 degrees), a 50m building casts a ~280m shadow. 500m provides margin.
 - **`unknown` classification:** returned when nearby height coverage is insufficient. MVP rule: if more than 50% of buildings within the 500m query radius have `height_m IS NULL`, classify as `unknown` before ray testing.
-- **Note:** this checks a single point against building edges. It does not account for gaps between buildings, trees, or terrain. Accuracy improves with better building data.
+- **Note:** this checks a single point against obstruction edges. It accounts for building geometry and the committed tree-canopy layer, but does not account for gaps between buildings, awnings, dappled light, or terrain. Accuracy improves with better obstruction data.
 
 **Forecast scheduling:**
 - **Daily full compute:** at sunrise (computed from SunCalc), generate all slots from sunrise to sunset for all venues. This is the primary compute run (~50-100 venues x ~60 slots = 3,000-6,000 rows).

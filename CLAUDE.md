@@ -1,7 +1,7 @@
 # SunSpot Halifax
 
 ## What This Is
-A mobile-first web app showing which Halifax patios are currently in sunlight, using shadow simulation from building geometry + sun position. See `docs/spec.md` for the original product spec (note: the spec predates the static rewrite — there is no database anymore).
+A mobile-first web app showing which Halifax patios are currently in sunlight, using shadow simulation from building geometry, tree canopy, and sun position. See `docs/spec.md` for the original product spec (note: the spec predates the static rewrite — there is no database anymore).
 
 ## Tech Stack
 - Next.js 16 (App Router)
@@ -16,6 +16,7 @@ A mobile-first web app showing which Halifax patios are currently in sunlight, u
 ## Architecture (post-Supabase rewrite, 2026-06)
 - Canonical venue list: `src/data/venues.json` (49 venues; edit → `pnpm precompute`)
 - Building footprints+heights: `data/buildings.json` (regenerate: `pnpm fetch-buildings`)
+- Tree canopy obstructions: `data/canopy.json` (regenerate: `pnpm fetch-canopy`)
 - Ray-cast engine: `src/lib/shadow-engine.ts` (pure TS port of the old PostGIS RPCs)
 - Forecasts: `src/data/forecasts/YYYY-MM.json`, ~13-month window — regenerate with
   `pnpm precompute`, verify with `pnpm validate-forecasts`

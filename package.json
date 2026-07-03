@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "typecheck": "npx tsc --noEmit",
     "fetch-buildings": "tsx scripts/fetch-building-heights.ts",
+    "fetch-canopy": "tsx scripts/fetch-canopy.ts",
     "precompute": "tsx scripts/precompute-forecasts.ts",
     "validate-forecasts": "tsx scripts/validate-forecasts.ts"
   },

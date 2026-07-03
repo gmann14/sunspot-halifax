@@ -6,6 +6,7 @@
  * Inputs:
  *   - src/data/venues.json     (canonical venue list — edit, then re-run)
  *   - data/buildings.json      (footprints + heights — `pnpm fetch-buildings`)
+ *   - data/canopy.json         (optional tree canopy obstructions — `pnpm fetch-canopy`)
  *
  * Output:
  *   - src/data/forecasts/YYYY-MM.json, one file per month:
@@ -40,6 +41,7 @@ import {
   type BuildingFootprint,
 } from '../src/lib/shadow-engine'
 import { FORECAST_SLOT_MINUTES } from '../src/lib/constants'
+import { loadCanopyFootprints } from './canopy-data'
 
 const ROOT = path.join(__dirname, '..')
 const OUT_DIR = path.join(ROOT, 'src', 'data', 'forecasts')
@@ -86,8 +88,10 @@ async function main() {
 
   const venues = venuesJson.venues
   const buildings = buildingsJson.buildings
+  const canopy = loadCanopyFootprints()
+  const obstructions = [...buildings, ...canopy]
 
-  console.log(`Venues: ${venues.length}, buildings: ${buildings.length}`)
+  console.log(`Venues: ${venues.length}, buildings: ${buildings.length}, canopy: ${canopy.length}`)
   console.log(`Range: ${start} + ${months} months\n`)
 
   // Slot-independent obstruction context per venue (replaces buildings_within_radius)
@@ -95,7 +99,7 @@ async function main() {
   const contexts = venues.map((v) => {
     const pLng = v.sun_query_point?.coordinates?.[0] ?? v.lng
     const pLat = v.sun_query_point?.coordinates?.[1] ?? v.lat
-    const ctx = prepareVenueContext(pLat, pLng, buildings)
+    const ctx = prepareVenueContext(pLat, pLng, obstructions)
     return { venue: v, pLat, pLng, ctx }
   })
   for (const { venue, ctx } of contexts) {

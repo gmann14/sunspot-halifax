@@ -30,6 +30,9 @@ export const MAX_WALKING_DISPLAY_METERS = 2400 // 30+ min
 export const FORECAST_SLOT_MINUTES = 15
 export const BUILDING_QUERY_RADIUS_M = 500
 export const MIN_HEIGHT_COVERAGE = 0.5 // 50% — below this, classify as 'unknown'
+export const CANOPY_CROWN_RADIUS_M = 4 // Conservative default crown radius for point tree sources
+export const CANOPY_DEFAULT_HEIGHT_M = 10 // Leaf-on downtown street-tree canopy top fallback
+export const CANOPY_MIN_HEIGHT_M = 3 // Ignore shrubs / low canopy that cannot shade patio tables
 
 // Weather cache duration
 export const WEATHER_CACHE_SECONDS = 1800 // 30 minutes

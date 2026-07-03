@@ -24,6 +24,7 @@ import {
   type BuildingFootprint,
 } from '../src/lib/shadow-engine'
 import { BUILDING_QUERY_RADIUS_M, MIN_HEIGHT_COVERAGE } from '../src/lib/constants'
+import { loadCanopyFootprints } from './canopy-data'
 
 const ROOT = path.join(__dirname, '..')
 const STATUS_CHAR: Record<string, string> = { sun: 's', shade: 'h', unknown: 'u' }
@@ -44,7 +45,7 @@ interface ForecastDay {
 /**
  * Independent classification: sample the 500 m sun ray every 0.25 m and test
  * each sample point against every nearby footprint with point-in-polygon.
- * A building blocks if any ray sample lands inside it AND its angular
+ * An obstruction blocks if any ray sample lands inside it AND its angular
  * elevation (atan2(height, closest-distance)) exceeds the sun altitude.
  */
 function classifyByRaySampling(
@@ -62,7 +63,9 @@ function classifyByRaySampling(
   const STEPS = 2000 // every 0.25 m
 
   for (const { b, distance } of buildings) {
-    if (b.height_m == null || distance <= 5) continue
+    const kind = b.kind ?? 'building'
+    if (b.height_m == null) continue
+    if (kind === 'building' && distance <= 5) continue
     if (Math.atan2(b.height_m, distance) <= sun.altitude) continue
 
     // bbox of the footprint for cheap rejection
@@ -110,10 +113,15 @@ async function main() {
       buildings: BuildingFootprint[]
     }
   ).buildings
+  const canopy = loadCanopyFootprints()
+  const obstructions = [...buildings, ...canopy]
 
   const forecastDir = path.join(ROOT, 'src', 'data', 'forecasts')
   const monthFiles = readdirSync(forecastDir).filter((f) => f.endsWith('.json'))
-  console.log(`Forecast chunks: ${monthFiles.length} months in src/data/forecasts/`)
+  console.log(
+    `Forecast chunks: ${monthFiles.length} months in src/data/forecasts/ ` +
+      `(buildings: ${buildings.length}, canopy: ${canopy.length})`
+  )
 
   // Spread sample venues across the list
   const step = Math.max(1, Math.floor(venues.length / venueCount))
@@ -127,14 +135,16 @@ async function main() {
   for (const venue of sampleVenues) {
     const pLng = venue.sun_query_point?.coordinates?.[0] ?? venue.lng
     const pLat = venue.sun_query_point?.coordinates?.[1] ?? venue.lat
-    const ctx = prepareVenueContext(pLat, pLng, buildings)
+    const ctx = prepareVenueContext(pLat, pLng, obstructions)
 
     // Pre-filter buildings for the sampling cross-check (independent distance pass)
-    const nearby = buildings
+    const nearby = obstructions
       .map((b) => ({ b, distance: distanceToFootprintM(pLat, pLng, b.footprint) }))
       .filter(({ distance }) => distance <= BUILDING_QUERY_RADIUS_M)
-    const withHeight = nearby.filter(({ b }) => b.height_m != null).length
-    const lowCoverage = nearby.length > 0 && withHeight / nearby.length < MIN_HEIGHT_COVERAGE
+    const nearbyBuildings = nearby.filter(({ b }) => (b.kind ?? 'building') === 'building')
+    const withHeight = nearbyBuildings.filter(({ b }) => b.height_m != null).length
+    const lowCoverage =
+      nearbyBuildings.length > 0 && withHeight / nearbyBuildings.length < MIN_HEIGHT_COVERAGE
 
     for (const dayKey of days) {
       const monthKey = dayKey.slice(0, 7)

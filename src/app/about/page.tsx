@@ -29,8 +29,8 @@ export default function AboutPage() {
             </h2>
             <p>
               SunSpot Halifax helps you find sunny patios in downtown Halifax.
-              Using building geometry and sun position data, we predict which
-              patios are in sunlight at any time of day.
+              Using building geometry, public-tree canopy, and sun position
+              data, we predict which patios are in sunlight at any time of day.
             </p>
           </section>
 
@@ -40,9 +40,9 @@ export default function AboutPage() {
             </h2>
             <p>
               We calculate the sun&apos;s position throughout the day and check
-              whether nearby buildings block the sunlight for each patio. These
-              predictions are updated every 15 minutes and assume clear sky
-              conditions.
+              whether nearby buildings or tree canopy block the sunlight for
+              each patio. These predictions are updated every 15 minutes and
+              assume clear sky conditions.
             </p>
             <p className="mt-2">
               On cloudy or rainy days, the weather banner at the top lets you
@@ -57,12 +57,13 @@ export default function AboutPage() {
             </h2>
             <p>
               Our predictions use estimated patio locations and available
-              building height data. Accuracy varies — venues marked
-              &quot;Verified&quot; have confirmed patio locations, while
+              building height and public-tree data. Accuracy varies — venues
+              marked &quot;Verified&quot; have confirmed patio locations, while
               &quot;Estimated&quot; locations are our best guess.
             </p>
             <p className="mt-2">
-              The model doesn&apos;t account for trees, awnings, or terrain.
+              Tree canopy is approximate and leaf-on; the model still
+              doesn&apos;t account for awnings, terrain, or dappled light.
               Consider our predictions a helpful guide, not a guarantee.
             </p>
           </section>
@@ -85,6 +86,7 @@ export default function AboutPage() {
             <ul className="list-disc list-inside space-y-1">
               <li>Sun positions: SunCalc</li>
               <li>Building data: Overture Maps Foundation + OpenStreetMap</li>
+              <li>Tree data: Halifax Regional Municipality + OpenStreetMap</li>
               <li>Venue data: Google Places</li>
               <li>Weather: Environment Canada</li>
             </ul>

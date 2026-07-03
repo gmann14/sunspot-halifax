@@ -131,7 +131,7 @@ Recurring: regenerate before the committed window expires (current window
 Improve shadow accuracy using ShadeMap/LiDAR-derived canopy data.
 - **Acceptance:** engine accounts for tree canopy where data exists; forecasts
   regenerated; accuracy spot-checked against known shaded patios.
-- **Complexity:** high · **Status:** open
+- **Complexity:** high · **Status:** done
 - **Spec:** `docs/spec.md` §1 Shadow Map; §Data Sources
 - **Inbox:** —
 - **Reason for needs-spec:** new external data source, licensing, and a

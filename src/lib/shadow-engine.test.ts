@@ -13,6 +13,7 @@ import {
 } from './shadow-engine'
 import { decodeDayForecasts, type ForecastMonth } from './forecast-data'
 import { generateDaySlots, getSunPosition } from './suncalc-helpers'
+import { loadCanopyFootprints } from '../../scripts/canopy-data'
 
 // --- Synthetic geometry helpers -------------------------------------------
 
@@ -37,6 +38,10 @@ function squareAt(southM: number, eastM: number, sizeM: number): [number, number
 
 function building(id: string, height: number | null, ring: [number, number][]): BuildingFootprint {
   return { id, height_m: height, footprint: ring }
+}
+
+function tree(id: string, height: number, ring: [number, number][]): BuildingFootprint {
+  return { id, height_m: height, footprint: ring, kind: 'tree' }
 }
 
 // Halifax solar noon is ~16:15 UTC
@@ -175,6 +180,56 @@ describe('classifySlot', () => {
   })
 })
 
+describe('tree canopy obstructions', () => {
+  it('tree canopy blocks low sun but not high sun when its angular elevation is too short', () => {
+    // This pins the core #10 behavior: tree rows use the same height-vs-sun-angle
+    // physics as buildings, so canopy can flip only the slots it can plausibly shade.
+    const ctx = prepareVenueContext(VENUE.lat, VENUE.lng, [
+      tree('south-canopy', 50, squareAt(100, 0, 20)),
+    ])
+
+    expect(classifySlot(VENUE.lat, VENUE.lng, WINTER_NOON, ctx)).toBe('shade')
+    expect(classifySlot(VENUE.lat, VENUE.lng, SUMMER_NOON, ctx)).toBe('sun')
+  })
+
+  it('keeps overhead canopy instead of applying the own-building guard', () => {
+    // The building engine intentionally ignores footprints within 5m to avoid a
+    // venue's own structure; trees must not use that guard because overhead canopy is real shade.
+    const ctx = prepareVenueContext(VENUE.lat, VENUE.lng, [tree('overhead-canopy', 10, squareAt(0, 0, 30))])
+
+    expect(ctx.obstructions).toHaveLength(1)
+    expect(ctx.obstructions[0].fullCircle).toBe(true)
+    expect(classifySlot(VENUE.lat, VENUE.lng, SUMMER_NOON, ctx)).toBe('shade')
+  })
+
+  it('excludes canopy from building height coverage so trees cannot hide unknown building data', () => {
+    // A heighted tree beside an unheighted building must not turn an honest
+    // low-coverage venue into a confident sun/shade forecast.
+    const ctx = prepareVenueContext(VENUE.lat, VENUE.lng, [
+      building('missing-height', null, squareAt(100, 0, 20)),
+      tree('heighted-canopy', 50, squareAt(120, 0, 20)),
+    ])
+
+    expect(ctx.totalWithinRadius).toBe(1)
+    expect(ctx.withHeightWithinRadius).toBe(0)
+    expect(ctx.lowCoverage).toBe(true)
+    expect(classifySlot(VENUE.lat, VENUE.lng, SUMMER_NOON, ctx)).toBe('unknown')
+  })
+
+  it('preserves building-only behavior when the canopy layer is empty', () => {
+    // The data pipeline may run without data/canopy.json; an empty layer must
+    // remain byte-equivalent to the old building-only context.
+    const buildings = [building('south-tower', 50, squareAt(100, 0, 20))]
+    const buildingOnly = prepareVenueContext(VENUE.lat, VENUE.lng, buildings)
+    const withEmptyCanopy = prepareVenueContext(VENUE.lat, VENUE.lng, [...buildings, ...[]])
+
+    expect(withEmptyCanopy).toEqual(buildingOnly)
+    expect(classifySlot(VENUE.lat, VENUE.lng, WINTER_NOON, withEmptyCanopy)).toBe(
+      classifySlot(VENUE.lat, VENUE.lng, WINTER_NOON, buildingOnly)
+    )
+  })
+})
+
 // --- Validation against the precomputed static data ------------------------
 
 describe('precomputed forecast data matches the engine', () => {
@@ -185,6 +240,8 @@ describe('precomputed forecast data matches the engine', () => {
   const buildingsJson = JSON.parse(
     readFileSync(path.join(root, 'data', 'buildings.json'), 'utf-8')
   ) as { buildings: BuildingFootprint[] }
+  const canopy = loadCanopyFootprints(path.join(root, 'data', 'canopy.json'))
+  const obstructions = [...buildingsJson.buildings, ...canopy]
   const month = JSON.parse(
     readFileSync(path.join(root, 'src', 'data', 'forecasts', '2026-07.json'), 'utf-8')
   ) as ForecastMonth
@@ -222,7 +279,7 @@ describe('precomputed forecast data matches the engine', () => {
       expect(venue).toBeDefined()
       const pLng = venue!.sun_query_point.coordinates[0]
       const pLat = venue!.sun_query_point.coordinates[1]
-      const ctx = prepareVenueContext(pLat, pLng, buildingsJson.buildings)
+      const ctx = prepareVenueContext(pLat, pLng, obstructions)
 
       for (const dayKey of sampleDays) {
         const day = month.days[dayKey]

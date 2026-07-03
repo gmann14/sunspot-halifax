@@ -16,7 +16,7 @@
  *   2. If sun below horizon → shade
  *   3. If <50% of buildings within 500 m have heights → unknown
  *   4. Build a 500 m sun ray from the patio point along the sun bearing
- *   5. Find buildings (with height, >5 m away) whose footprint intersects the ray
+ *   5. Find obstructions whose footprint intersects the ray
  *   6. If any has atan2(height, distance) > sun altitude → shade
  *   7. Otherwise → sun
  *
@@ -35,10 +35,13 @@ export interface BuildingFootprint {
   height_m: number | null
   /** Outer ring, [lng, lat] pairs, closed (first point === last point) */
   footprint: [number, number][]
+  /** Absent means a normal building; tree canopy is obstruction-only. */
+  kind?: 'building' | 'tree'
 }
 
 export interface Obstruction {
   id: string
+  kind: 'building' | 'tree'
   height_m: number
   distance_m: number
   /** Pre-computed atan2(height_m, distance_m) in radians */
@@ -228,14 +231,21 @@ export function prepareVenueContext(
   const obstructions: Obstruction[] = []
 
   for (const b of buildings) {
+    const kind = b.kind ?? 'building'
     const distance = distanceToFootprintM(lat, lng, b.footprint)
     if (distance > radiusM) continue
-    total++
-    if (b.height_m == null) continue
-    withHeight++
 
-    // Same own-building guard as the SQL (> 5 m) and the old JS loop (< 5 skip)
-    if (distance <= 5) continue
+    if (kind === 'building') {
+      total++
+    }
+    if (b.height_m == null) continue
+    if (kind === 'building') {
+      withHeight++
+    }
+
+    // Same own-building guard as the SQL (> 5 m) and the old JS loop (< 5 skip).
+    // Tree canopy is not skipped here: an overhead tree is real shade, not the venue's own structure.
+    if (kind === 'building' && distance <= 5) continue
 
     // Bearing window subtended by the footprint (fast pre-filter; the exact
     // segment-polygon test still runs before declaring shade)
@@ -263,6 +273,7 @@ export function prepareVenueContext(
 
     obstructions.push({
       id: b.id,
+      kind,
       height_m: b.height_m,
       distance_m: distance,
       angularElevation: Math.atan2(b.height_m, distance),

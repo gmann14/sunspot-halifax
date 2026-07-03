@@ -2,7 +2,7 @@
 
 **Find sunny patios in Halifax, right now.**
 
-SunSpot Halifax is a mobile-first web app that predicts which restaurant, bar, cafe, and brewery patios are in sunlight using shadow simulation from building geometry and sun position.
+SunSpot Halifax is a mobile-first web app that predicts which restaurant, bar, cafe, and brewery patios are in sunlight using shadow simulation from building geometry, tree canopy, and sun position.
 
 **Live:** [sunspot-halifax.vercel.app](https://sunspot-halifax.vercel.app)
 
@@ -10,10 +10,10 @@ SunSpot Halifax is a mobile-first web app that predicts which restaurant, bar, c
 
 ## How It Works (fully static — no database)
 
-1. **Building geometry** — 780 downtown footprints (Overture/OSM export in `data/halifax_buildings.csv`), heights enriched from OSM Overpass into `data/buildings.json`
+1. **Obstruction geometry** — 780 downtown building footprints (Overture/OSM export in `data/halifax_buildings.csv`, heights enriched into `data/buildings.json`) plus downtown public-tree canopy from HRM/OSM in `data/canopy.json`
 2. **Sun position** is calculated with SunCalc.js for every 15-minute slot between sunrise and sunset
-3. **Ray casting** from each patio point along the sun's bearing checks for building obstructions (pure TypeScript geometry in `src/lib/shadow-engine.ts` — no PostGIS)
-4. If a building's angular elevation `atan2(height, distance)` exceeds the sun's altitude, the patio is in **shade**; otherwise **sun**
+3. **Ray casting** from each patio point along the sun's bearing checks for building and tree-canopy obstructions (pure TypeScript geometry in `src/lib/shadow-engine.ts` — no PostGIS)
+4. If an obstruction's angular elevation `atan2(height, distance)` exceeds the sun's altitude, the patio is in **shade**; otherwise **sun**
 5. A **full year of forecasts is precomputed** into compact monthly JSON chunks (`src/data/forecasts/`, ~110 KB/month raw, ~4 KB gzipped) and served statically with 15-minute ISR
 6. **Live cloud cover** is fetched client-side from Open-Meteo; ≥80% cover overrides predictions to shade
 
@@ -69,11 +69,13 @@ src/
     data.ts                  # Data layer (static JSON, no DB)
 scripts/
   fetch-building-heights.ts  # CSV footprints + OSM Overpass → data/buildings.json
+  fetch-canopy.ts            # HRM/OSM public trees → data/canopy.json
   precompute-forecasts.ts    # Engine → src/data/forecasts/YYYY-MM.json
   validate-forecasts.ts      # Consistency + independent geometry cross-check
 data/
   halifax_buildings.csv      # Raw 782 footprints (Overture/OSM Phase-0 export)
   buildings.json             # Footprints + enriched heights (generated)
+  canopy.json                # Tree canopy obstruction layer (generated)
 verification/                # Satellite verification passes for venue coords
 NEEDS-HUMAN.md               # Venues that still need human confirmation
 ```
@@ -108,8 +110,9 @@ pnpm test                # Run tests (Vitest)
 pnpm lint                # Lint with ESLint
 npx tsc --noEmit         # Type check
 
-# Data pipeline (only when venue/building data changes)
+# Data pipeline (only when venue/building/canopy data changes)
 pnpm fetch-buildings     # Re-fetch OSM heights → data/buildings.json
+pnpm fetch-canopy        # Re-fetch HRM/OSM tree canopy → data/canopy.json
 pnpm precompute          # Regenerate src/data/forecasts/ (13 months from now)
 pnpm validate-forecasts  # Cross-check the generated data
 ```
@@ -130,6 +133,8 @@ pnpm precompute -- --start 2027-06 --months 13
 
 **Building data changed?** `pnpm fetch-buildings` re-enriches heights from OSM Overpass (rate-limited public API; takes ~1 min), then re-run `pnpm precompute`.
 
+**Tree canopy changed?** `pnpm fetch-canopy` pulls HRM public trees plus non-duplicate OSM tree/forest features into `data/canopy.json`, then re-run `pnpm precompute`.
+
 ### Forecast Engine
 
 ```
@@ -138,8 +143,8 @@ For each venue, for each 15-min slot from sunrise to sunset:
   2. If sun below horizon → shade
   3. If <50% of buildings within 500 m have heights → unknown
   4. Project a ray 500 m along sun bearing from patio point
-  5. Find buildings whose footprint intersects the ray
-  6. For each: if atan2(height, distance) > sun_altitude → shade
+  5. Find buildings/tree canopy whose footprint intersects the ray
+  6. For each obstruction: if atan2(height, distance) > sun_altitude → shade
   7. No obstructions → sun
 
 At display time (client): slots with Open-Meteo cloud cover ≥80% → shade
