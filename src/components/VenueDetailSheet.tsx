@@ -21,6 +21,7 @@ interface VenueDetailSheetProps {
   distanceMeters?: number
   walkingTimeText?: string
   selectedTime: Date
+  isToday?: boolean
   isFavorite?: boolean
   onToggleFavorite?: (venueId: string) => void
 }
@@ -33,6 +34,7 @@ export default function VenueDetailSheet({
   distanceMeters,
   walkingTimeText,
   selectedTime,
+  isToday = true,
   isFavorite,
   onToggleFavorite,
 }: VenueDetailSheetProps) {
@@ -128,7 +130,9 @@ export default function VenueDetailSheet({
       const nextSunTime = new Date(selectedTime.getTime() + (venue.minutes_until_sun ?? 0) * 60000)
       return `Sun predicted at ${formatTimeAT(nextSunTime)}`
     }
-    if (venue.current_status === 'shade') return 'In shade — no more sun today'
+    if (venue.current_status === 'shade') {
+      return `In shade — no more sun ${isToday ? 'today' : 'this day'}`
+    }
     return 'Sun status unknown'
   })()
 
@@ -269,7 +273,7 @@ export default function VenueDetailSheet({
             <div className="mt-4">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-medium text-gray-600">
-                  Sun Forecast Today
+                  Sun Forecast {isToday ? 'Today' : 'Selected Day'}
                 </span>
                 {bestSunText && (
                   <span className="text-xs text-amber-600 font-medium">
@@ -277,7 +281,7 @@ export default function VenueDetailSheet({
                   </span>
                 )}
               </div>
-              <ForecastBar forecasts={venue.forecasts} />
+              <ForecastBar forecasts={venue.forecasts} day={selectedTime} />
             </div>
           )}
 

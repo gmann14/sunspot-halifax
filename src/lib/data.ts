@@ -17,7 +17,7 @@ const VENUES: Venue[] = (venuesJson.venues as unknown as Venue[])
   .slice()
   .sort((a, b) => a.name.localeCompare(b.name))
 
-const CONFIDENCE_BY_SLUG: Record<string, 'verified' | 'estimated'> =
+export const CONFIDENCE_BY_SLUG: Record<string, 'verified' | 'estimated'> =
   Object.fromEntries(VENUES.map((v) => [v.slug, v.patio_confidence]))
 
 /** All venues (static, sorted by name). */

@@ -10,7 +10,7 @@
 - For public repos, keep this file free of secrets, credentials, private customer details, and unpublished personal context.
 
 > Source of truth for project status. Updated after every work session.
-> Last updated: 2026-07-01
+> Last updated: 2026-07-03
 
 ## Phases 0–5: ✅ ALL DONE
 
@@ -68,7 +68,7 @@ Supabase hit the free-project cap; the app was converted to fully static:
 - [x] Swipeable venue detail sheet — left/right swipe, arrow-key navigation, visible previous/next controls, and reduced-motion-safe transitions
 - [x] Custom cluster styling by dominant sun status — Mapbox clusterProperties count sun/shade/unknown members; clusters color and label by the dominant status as the time slider updates.
 - [ ] Real routing API for walking times (currently haversine)
-- [ ] Multi-day forecast (tomorrow, weekend planning — the data is already precomputed!)
+- [x] Multi-day forecast (tomorrow, weekend planning) — day chips load cached clear-sky forecasts via `/api/forecasts`, suppress live weather on future days, and keep map/list/sheet/slider in sync
 - [ ] Tree shadow accuracy upgrade (ShadeMap LiDAR data)
 - [ ] Expansion to other cities
 
@@ -80,7 +80,7 @@ Supabase hit the free-project cap; the app was converted to fully static:
 - GitHub: `gmann14/sunspot-halifax`
 - No database. Static data: `src/data/venues.json`, `data/buildings.json`, `src/data/forecasts/`
 - `.env.local`: Mapbox token set; Web3Forms key EMPTY (needs owner)
-- 88 tests passing, TypeScript clean, `npm run build` green with no Supabase env vars
+- 132 tests passing, TypeScript clean, `npm run build` green with no Supabase env vars
 
 ## Active Blocker
 

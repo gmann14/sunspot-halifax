@@ -11,6 +11,7 @@ interface VenueCardProps {
   distanceMeters?: number
   walkingTimeText?: string
   selectedTime: Date
+  isToday?: boolean
   isFavorite?: boolean
   onToggleFavorite?: (venueId: string) => void
 }
@@ -21,6 +22,7 @@ export default function VenueCard({
   distanceMeters,
   walkingTimeText,
   selectedTime,
+  isToday = true,
   isFavorite,
   onToggleFavorite,
 }: VenueCardProps) {
@@ -41,7 +43,7 @@ export default function VenueCard({
       const nextSunTime = new Date(selectedTime.getTime() + (venue.minutes_until_sun ?? 0) * 60000)
       return `Shade · Sun at ${formatTimeAT(nextSunTime)}`
     }
-    if (isShade) return 'Shade · No more sun today'
+    if (isShade) return `Shade · No more sun ${isToday ? 'today' : 'this day'}`
     return 'Unknown'
   })()
 
@@ -78,7 +80,7 @@ export default function VenueCard({
           )}
           {venue.forecasts && venue.forecasts.length > 0 && (
             <div className="mt-1.5">
-              <ForecastBar forecasts={venue.forecasts} compact />
+              <ForecastBar forecasts={venue.forecasts} compact day={selectedTime} />
             </div>
           )}
         </div>

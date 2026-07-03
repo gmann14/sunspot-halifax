@@ -15,6 +15,7 @@ interface VenueListProps {
   userLng?: number
   walkingRoutes?: WalkingRouteMap
   selectedTime: Date
+  isToday?: boolean
   isEmpty: boolean
   hasFilters: boolean
   onClearFilters?: () => void
@@ -31,6 +32,7 @@ function VenueCards({
   userLng,
   walkingRoutes = {},
   selectedTime,
+  isToday = true,
   isFavorite,
   onToggleFavorite,
 }: {
@@ -40,6 +42,7 @@ function VenueCards({
   userLng?: number
   walkingRoutes?: WalkingRouteMap
   selectedTime: Date
+  isToday?: boolean
   isFavorite?: (venueId: string) => boolean
   onToggleFavorite?: (venueId: string) => void
 }) {
@@ -59,6 +62,7 @@ function VenueCards({
             distanceMeters={distance}
             walkingTimeText={formatWalkingRouteTime(walkingRoutes[venue.id], distance)}
             selectedTime={selectedTime}
+            isToday={isToday}
             isFavorite={isFavorite?.(venue.id)}
             onToggleFavorite={onToggleFavorite}
           />
@@ -75,6 +79,7 @@ export default function VenueList({
   userLng,
   walkingRoutes,
   selectedTime,
+  isToday = true,
   isEmpty,
   hasFilters,
   onClearFilters,
@@ -104,8 +109,12 @@ export default function VenueList({
   if (sunIsDown) {
     return (
       <div className="px-4 py-12 text-center text-gray-500">
-        <p className="text-lg mb-2">Sun&apos;s down for today.</p>
-        <p className="text-sm">Predictions resume at sunrise tomorrow.</p>
+        <p className="text-lg mb-2">
+          Sun&apos;s down for {isToday ? 'today' : 'this day'}.
+        </p>
+        <p className="text-sm">
+          {isToday ? 'Predictions resume at sunrise tomorrow.' : 'Try an earlier time on the slider.'}
+        </p>
       </div>
     )
   }
@@ -152,7 +161,7 @@ export default function VenueList({
       <>
         <div className="px-4 py-3 text-center text-gray-500 bg-gray-50 border-b border-gray-100">
           <p className="text-sm">
-            All patios are in shade right now. Try sliding ahead to find the
+            All patios are in shade {isToday ? 'right now' : 'at this time'}. Try sliding ahead to find the
             next sunny window.
           </p>
         </div>
@@ -163,6 +172,7 @@ export default function VenueList({
           userLng={userLng}
           walkingRoutes={walkingRoutes}
           selectedTime={selectedTime}
+          isToday={isToday}
           isFavorite={isFavorite}
           onToggleFavorite={onToggleFavorite}
         />
@@ -179,6 +189,7 @@ export default function VenueList({
       userLng={userLng}
       walkingRoutes={walkingRoutes}
       selectedTime={selectedTime}
+      isToday={isToday}
       isFavorite={isFavorite}
       onToggleFavorite={onToggleFavorite}
     />

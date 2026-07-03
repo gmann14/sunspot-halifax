@@ -1,11 +1,13 @@
 'use client'
 
-import { useState, useMemo, useCallback, Suspense, lazy } from 'react'
-import type { VenueWithForecast, FilterState } from '@/types'
+import { useState, useMemo, useCallback, useEffect, useRef, Suspense, lazy } from 'react'
+import type { VenueWithForecast, FilterState, VenueSunForecast } from '@/types'
 import { getCurrentSlot, isSunUp, isPatioSeason } from '@/lib/suncalc-helpers'
 import { useVenuesWithCloudCover } from '@/lib/use-cloud-cover'
-import { sortByBestMatch, haversineDistance, isVenueOpen, continuousSunMinutes, nextSunWindow } from '@/lib/venues'
+import { sortByBestMatch, haversineDistance, isVenueOpen, continuousSunMinutes, nextSunWindow, bestSunWindow } from '@/lib/venues'
+import { buildDayOptions, dateFromDayKey, halifaxDayKey, noonForDayKey } from '@/lib/forecast-days'
 import WeatherBanner from '@/components/WeatherBanner'
+import DaySelector from '@/components/DaySelector'
 import TimeSlider from '@/components/TimeSlider'
 import FilterBar from '@/components/FilterBar'
 import SearchBar from '@/components/SearchBar'
@@ -26,11 +28,44 @@ interface HomeClientProps {
   initialVenues: VenueWithForecast[]
 }
 
+type ForecastsBySlug = Record<string, VenueSunForecast[]>
+
+interface ForecastApiResponse {
+  day: string
+  venues: ForecastsBySlug
+}
+
+function defaultTimeForForecasts(forecastsBySlug: ForecastsBySlug | undefined, dayKey: string): Date {
+  if (!forecastsBySlug) return noonForDayKey(dayKey)
+
+  let best: { start: Date; duration: number } | null = null
+  for (const forecasts of Object.values(forecastsBySlug)) {
+    const window = bestSunWindow(forecasts)
+    if (!window) continue
+    const duration = window.end.getTime() - window.start.getTime()
+    if (
+      !best ||
+      duration > best.duration ||
+      (duration === best.duration && window.start.getTime() < best.start.getTime())
+    ) {
+      best = { start: window.start, duration }
+    }
+  }
+
+  return best?.start ?? noonForDayKey(dayKey)
+}
+
 export default function HomeClient({ initialVenues }: HomeClientProps) {
   // Live overcast override: clear-sky precomputed forecasts + client-side
   // Open-Meteo cloud cover (≥80% cover → shade), replacing the old
   // cron-baked weather adjustment.
-  const venues = useVenuesWithCloudCover(initialVenues)
+  const todayKey = useMemo(() => halifaxDayKey(getCurrentSlot()), [])
+  const dayOptions = useMemo(() => buildDayOptions(new Date()), [])
+  const [selectedDay, setSelectedDay] = useState(todayKey)
+  const [forecastCache, setForecastCache] = useState<Record<string, ForecastsBySlug>>({})
+  const [loadingForecastDay, setLoadingForecastDay] = useState<string | null>(null)
+  const pendingDefaultDayRef = useRef<string | null>(null)
+  const todayVenuesWithCloudCover = useVenuesWithCloudCover(initialVenues)
   const [selectedVenue, setSelectedVenue] = useState<VenueWithForecast | null>(null)
   const [selectedTime, setSelectedTime] = useState(() => getCurrentSlot())
   const [isNow, setIsNow] = useState(true)
@@ -51,6 +86,55 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
   const { favorites, toggleFavorite, isFavorite } = useFavorites()
   const { recentIds, addRecentlyViewed } = useRecentlyViewed()
   const onboarding = useOnboarding()
+  const selectedDayIsToday = selectedDay === todayKey
+  const selectedDayDate = useMemo(() => dateFromDayKey(selectedDay), [selectedDay])
+
+  useEffect(() => {
+    if (selectedDayIsToday || forecastCache[selectedDay]) return
+
+    const controller = new AbortController()
+    setLoadingForecastDay(selectedDay)
+
+    fetch(`/api/forecasts?day=${encodeURIComponent(selectedDay)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Forecast request failed: ${response.status}`)
+        return (await response.json()) as ForecastApiResponse
+      })
+      .then((payload) => {
+        const venues = payload.venues ?? {}
+        setForecastCache((current) => ({ ...current, [selectedDay]: venues }))
+        if (pendingDefaultDayRef.current === selectedDay) {
+          setSelectedTime(defaultTimeForForecasts(venues, selectedDay))
+          pendingDefaultDayRef.current = null
+        }
+      })
+      .catch((error) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setForecastCache((current) => ({ ...current, [selectedDay]: {} }))
+        if (pendingDefaultDayRef.current === selectedDay) {
+          setSelectedTime(noonForDayKey(selectedDay))
+          pendingDefaultDayRef.current = null
+        }
+      })
+      .finally(() => {
+        setLoadingForecastDay((day) => (day === selectedDay ? null : day))
+      })
+
+    return () => controller.abort()
+  }, [selectedDay, selectedDayIsToday, forecastCache])
+
+  const rawVenuesForSelectedDay = useMemo(() => {
+    if (selectedDayIsToday) return initialVenues
+    const forecastsBySlug = forecastCache[selectedDay] ?? {}
+    return initialVenues.map((venue) => ({
+      ...venue,
+      forecasts: forecastsBySlug[venue.slug] ?? [],
+    }))
+  }, [initialVenues, selectedDay, selectedDayIsToday, forecastCache])
+
+  const venues = selectedDayIsToday ? todayVenuesWithCloudCover : rawVenuesForSelectedDay
 
   const sunIsDown = !isSunUp(selectedTime)
   const offSeason = !isPatioSeason(selectedTime)
@@ -71,6 +155,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
       const nextSun = status !== 'sun'
         ? nextSunWindow(forecasts, selectedTime)
         : null
+      const best = bestSunWindow(forecasts)
 
       return {
         ...venue,
@@ -80,6 +165,8 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
         minutes_until_sun: nextSun
           ? Math.round((nextSun.getTime() - selectedTime.getTime()) / 60000)
           : null,
+        best_sun_start: best?.start.toISOString() ?? null,
+        best_sun_end: best?.end.toISOString() ?? null,
       }
     })
   }, [venues, selectedTime])
@@ -162,6 +249,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
     filters.favoritesOnly
 
   const handleTimeChange = useCallback((time: Date) => {
+    pendingDefaultDayRef.current = null
     setSelectedTime(time)
     setIsNow(false)
     trackEvent('time_slider_scrub')
@@ -172,6 +260,23 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
     setSelectedTime(getCurrentSlot())
     setIsNow(true)
   }, [])
+
+  const handleDaySelect = useCallback((day: string) => {
+    if (day === selectedDay) return
+    setSelectedDay(day)
+
+    if (day === todayKey) {
+      pendingDefaultDayRef.current = null
+      setSelectedTime(getCurrentSlot())
+      setIsNow(true)
+      return
+    }
+
+    setIsNow(false)
+    const cached = forecastCache[day]
+    pendingDefaultDayRef.current = cached ? null : day
+    setSelectedTime(defaultTimeForForecasts(cached, day))
+  }, [forecastCache, selectedDay, todayKey])
 
   const handleMapInteraction = useCallback(() => {
     if (!userLocation) {
@@ -219,6 +324,11 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
     return result
   }, [recentIds, venuesAtTime])
 
+  const selectedVenueForSheet = useMemo(() => {
+    if (!selectedVenue) return null
+    return venuesAtTime.find((venue) => venue.id === selectedVenue.id) ?? selectedVenue
+  }, [selectedVenue, venuesAtTime])
+
   return (
     <div id="main-content" className="flex flex-col h-dvh overflow-hidden">
       {/* Header */}
@@ -232,7 +342,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
             onChange={(q) => setFilters((f) => ({ ...f, searchQuery: q }))}
           />
         </div>
-        <WeatherBanner />
+        {selectedDayIsToday && <WeatherBanner />}
         {offSeason && (
           <div className="px-4 py-2 bg-blue-50 text-blue-700 text-xs text-center">
             Patio season: May–October. Some patios may be closed.
@@ -265,11 +375,20 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
 
       {/* Time Slider */}
       <div className="shrink-0 relative">
+        <DaySelector
+          options={dayOptions}
+          selectedDay={selectedDay}
+          onSelectDay={handleDaySelect}
+          showClearSkyCaveat={!selectedDayIsToday}
+          isLoading={loadingForecastDay === selectedDay}
+        />
         <TimeSlider
           value={selectedTime}
           onChange={handleTimeChange}
           onNowClick={handleNowClick}
           isNow={isNow}
+          day={selectedDayDate}
+          showNow={selectedDayIsToday}
         />
         {onboarding.shouldShow('time_slider') && (
           <div className="onboarding-tooltip" style={{ bottom: -36, left: '50%', transform: 'translateX(-50%)' }}>
@@ -291,6 +410,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
               userLng={userLocation?.lng}
               walkingRoutes={walkingRoutes}
               selectedTime={selectedTime}
+              isToday={selectedDayIsToday}
               isEmpty={filteredVenues.length === 0}
               hasFilters={hasActiveFilters}
               onClearFilters={handleClearFilters}
@@ -313,6 +433,7 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
                   userLng={userLocation?.lng}
                   walkingRoutes={walkingRoutes}
                   selectedTime={selectedTime}
+                  isToday={selectedDayIsToday}
                   isEmpty={false}
                   hasFilters={false}
                   allInShade={false}
@@ -341,35 +462,36 @@ export default function HomeClient({ initialVenues }: HomeClientProps) {
 
       {/* Venue Detail Bottom Sheet */}
       <VenueDetailSheet
-        venue={selectedVenue}
+        venue={selectedVenueForSheet}
         onClose={() => setSelectedVenue(null)}
         navigationVenues={filteredVenues}
         onNavigateVenue={handleVenueClick}
         distanceMeters={
-          selectedVenue && userLocation
+          selectedVenueForSheet && userLocation
             ? haversineDistance(
                 userLocation.lat,
                 userLocation.lng,
-                selectedVenue.lat,
-                selectedVenue.lng
+                selectedVenueForSheet.lat,
+                selectedVenueForSheet.lng
               )
             : undefined
         }
         walkingTimeText={
-          selectedVenue && userLocation
+          selectedVenueForSheet && userLocation
             ? formatWalkingRouteTime(
-                walkingRoutes[selectedVenue.id],
+                walkingRoutes[selectedVenueForSheet.id],
                 haversineDistance(
                   userLocation.lat,
                   userLocation.lng,
-                  selectedVenue.lat,
-                  selectedVenue.lng
+                  selectedVenueForSheet.lat,
+                  selectedVenueForSheet.lng
                 )
               )
             : undefined
         }
         selectedTime={selectedTime}
-        isFavorite={selectedVenue ? isFavorite(selectedVenue.id) : false}
+        isToday={selectedDayIsToday}
+        isFavorite={selectedVenueForSheet ? isFavorite(selectedVenueForSheet.id) : false}
         onToggleFavorite={toggleFavorite}
       />
 

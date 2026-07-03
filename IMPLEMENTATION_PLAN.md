@@ -69,7 +69,7 @@ The forecast data is already precomputed for ~13 months; the UI only surfaces
 today. Add a way to view a future day.
 - **Acceptance:** user can select a day within the precomputed window and see
   per-venue sun forecasts for it; degrades correctly at the window edge.
-- **Complexity:** high · **Status:** open
+- **Complexity:** high · **Status:** done
 - **Spec:** `docs/spec.md` §2 Time Slider; §Data Model/venue_sun_forecast
 - **Inbox:** —
 - **Reason for needs-spec:** multiple valid UX designs (date picker vs

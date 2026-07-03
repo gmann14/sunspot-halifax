@@ -9,6 +9,8 @@ interface TimeSliderProps {
   onChange: (time: Date) => void
   onNowClick: () => void
   isNow: boolean
+  day?: Date
+  showNow?: boolean
 }
 
 export default function TimeSlider({
@@ -16,10 +18,11 @@ export default function TimeSlider({
   onChange,
   onNowClick,
   isNow,
+  day,
+  showNow = true,
 }: TimeSliderProps) {
   const { sunrise, sunset, goldenHour, slots, totalSlots } = useMemo(() => {
-    const today = new Date()
-    const times = getSunTimes(today)
+    const times = getSunTimes(day ?? new Date())
 
     const start = new Date(times.sunrise)
     start.setMinutes(
@@ -51,7 +54,7 @@ export default function TimeSlider({
       slots: slotsArr,
       totalSlots: count,
     }
-  }, [])
+  }, [day])
 
   const currentIndex = useMemo(() => {
     if (slots.length === 0) return 0
@@ -88,7 +91,7 @@ export default function TimeSlider({
         <span className="text-sm font-medium text-gray-900">
           {formatTimeAT(value)}
         </span>
-        {!isNow && (
+        {showNow && !isNow && (
           <button
             onClick={onNowClick}
             className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium hover:bg-amber-200 transition-colors"
@@ -96,7 +99,7 @@ export default function TimeSlider({
             Right now
           </button>
         )}
-        {isNow && (
+        {showNow && isNow && (
           <span className="text-xs text-gray-400">Now</span>
         )}
       </div>

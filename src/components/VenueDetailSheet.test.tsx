@@ -33,6 +33,21 @@ function makeVenue(id: string, name: string): VenueWithForecast {
   }
 }
 
+function makeForecast(
+  venueId: string,
+  slot: string,
+  status: 'sun' | 'shade' | 'unknown'
+) {
+  return {
+    id: `${venueId}-${slot}`,
+    venue_id: venueId,
+    slot_starts_at: slot,
+    computed_at: '2026-01-01T00:00:00.000Z',
+    status,
+    confidence: 'estimated' as const,
+  }
+}
+
 const first = makeVenue('first', 'First Patio')
 const second = makeVenue('second', 'Second Patio')
 const third = makeVenue('third', 'Third Patio')
@@ -110,5 +125,35 @@ describe('VenueDetailSheet walking time', () => {
     )
 
     expect(html).toContain('5 min walk')
+  })
+})
+
+describe('VenueDetailSheet future-day forecast copy', () => {
+  it('does not describe a future selected day as today', () => {
+    // Why: the multi-day workflow can keep the sheet open while changing days,
+    // and stale "today" copy would make a future clear-sky forecast misleading.
+    const futureVenue: VenueWithForecast = {
+      ...first,
+      current_status: 'shade',
+      continuous_sun_minutes: 0,
+      minutes_until_sun: null,
+      forecasts: [
+        makeForecast('first', '2026-07-04T15:00:00.000Z', 'shade'),
+        makeForecast('first', '2026-07-04T15:15:00.000Z', 'shade'),
+      ],
+    }
+
+    const html = renderToStaticMarkup(
+      <VenueDetailSheet
+        venue={futureVenue}
+        onClose={() => {}}
+        selectedTime={new Date('2026-07-04T15:00:00.000Z')}
+        isToday={false}
+      />
+    )
+
+    expect(html).toContain('no more sun this day')
+    expect(html).toContain('Sun Forecast Selected Day')
+    expect(html).not.toContain('Sun Forecast Today')
   })
 })
