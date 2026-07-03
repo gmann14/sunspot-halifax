@@ -69,7 +69,7 @@ The forecast data is already precomputed for ~13 months; the UI only surfaces
 today. Add a way to view a future day.
 - **Acceptance:** user can select a day within the precomputed window and see
   per-venue sun forecasts for it; degrades correctly at the window edge.
-- **Complexity:** high · **Status:** needs-review
+- **Complexity:** high · **Status:** open
 - **Spec:** `docs/spec.md` §2 Time Slider; §Data Model/venue_sun_forecast
 - **Inbox:** —
 - **Reason for needs-spec:** multiple valid UX designs (date picker vs
@@ -82,7 +82,7 @@ venues can report partial sun.
 - **Acceptance:** verified-patio venues sample multiple points inside a patio
   polygon; engine + types expose a `full_sun` / `partial_sun` distinction; UI
   and forecasts reflect it; existing single-point venues unaffected.
-- **Complexity:** high · **Status:** needs-review
+- **Complexity:** high · **Status:** open
 - **Spec:** `docs/spec.md` §4 Patio Point Estimation; §1 Shadow Map
 - **Inbox:** —
 - **Reason for needs-spec:** touches the engine (`src/lib/shadow-engine.ts`),
