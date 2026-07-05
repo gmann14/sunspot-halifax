@@ -22,3 +22,4 @@ ci_fix:                        # auto-fix a failed GitHub Actions run (disabled 
   workflows: []                 # exact workflowName values from `gh run list`; only these get auto-fixed.
                                  # Leave any workflow that needs secrets or hits production OFF this list —
                                  # ci_fix can only verify a fix via the gates above, run locally.
+review: weekly                 # specs/14.4 standing adversarial review lane
